@@ -41,9 +41,11 @@ def _run(job_id: int, task: str) -> None:
     prompt = ("Řiď se pokyny v CLAUDE.md (česky, stručně, na konec ---ODKAZY--- s JSONem). "
               "Úkol: " + task)
     cmd = [exe, "-p", prompt, "--output-format", "text"]
-    allowed = acfg.get("allowed_tools", "Read,Glob,Grep,WebSearch,WebFetch,Task,Agent,Skill")
+    allowed = acfg.get("allowed_tools", "WebSearch,WebFetch,Task,Agent,Skill")
     if allowed:
         cmd += ["--allowedTools", allowed]
+    # Bezpečnost: agent nesmí číst soubory (.env s klíči), měnit je ani spouštět příkazy.
+    cmd += ["--disallowedTools", "Read,Glob,Grep,Bash,PowerShell,Edit,Write,NotebookEdit"]
     workdir = Path(os.path.expandvars(acfg.get("workdir", str(Path(__file__).resolve().parents[2] / "agent"))))
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",

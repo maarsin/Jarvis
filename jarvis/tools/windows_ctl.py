@@ -162,15 +162,42 @@ def _ensure_user_window() -> None:
         time.sleep(0.15)
     if _is_own(_active_title()):
         raise RuntimeError("Kurzor je v okně Jarvise. Klikni do okna, kam mám psát, a zkus to znovu.")
+    _guard_not_shell()
+
+
+# Bezpečnost: do příkazové řádky, PowerShellu, terminálu ani okna Spustit (Win+R) Jarvis nikdy
+# nepíše ani nemačká klávesy – jinak by pokyn schovaný v e-mailu/na webu mohl spustit příkaz.
+SHELL_PROCESSES = {"cmd.exe", "powershell.exe", "pwsh.exe", "windowsterminal.exe", "openconsole.exe",
+                   "conhost.exe", "wt.exe", "bash.exe", "wsl.exe", "mintty.exe", "powershell_ise.exe"}
+RUN_DIALOG_TITLES = ("spustit", "run")
+
+
+def _guard_not_shell() -> None:
+    import psutil
+    import win32process
+
+    hwnd = win32gui.GetForegroundWindow()
+    try:
+        _, pid = win32process.GetWindowThreadProcessId(hwnd)
+        pname = psutil.Process(pid).name().lower()
+    except Exception:  # noqa: BLE001
+        pname = ""
+    title = win32gui.GetWindowText(hwnd).lower().strip()
+    run_dialog = win32gui.GetClassName(hwnd) == "#32770" and title in RUN_DIALOG_TITLES
+    if pname in SHELL_PROCESSES or run_dialog:
+        raise PermissionError("Z bezpečnostních důvodů nepíšu do příkazové řádky, PowerShellu, terminálu "
+                              "ani okna Spustit. Tohle musí uživatel udělat sám.")
 
 
 @tool("Napíše text tam, kde má uživatel kurzor. VOLEJ JEN, když uživatel v této větě řekl 'piš', "
       "'napiš', 'nadiktuj' nebo 'dopiš'. Dvě situace: (1) DIKTOVÁNÍ 'piš: Ahoj Petře…' → napiš přesně "
       "nadiktovaný text (jen oprav interpunkci); (2) TVORBA 'napiš mi básničku / přání / text o…' → "
       "text sám vymysli (česky, s tvým humorem) a napiš ho. Samotný úryvek bez slova 'piš/napiš' "
-      "(např. 'Na peši.') NIKDY nepiš. press_enter=true jen při 'a pošli' / 'odešli' / 'enter'.",
+      "(např. 'Na peši.') NIKDY nepiš. press_enter=true jen při 'a pošli' / 'odešli' / 'enter' "
+      "(odeslání Enterem uživatel potvrdí).",
       {"text": {"type": "string"},
-       "press_enter": {"type": "boolean", "optional": True}})
+       "press_enter": {"type": "boolean", "optional": True}},
+      danger_if=lambda a: bool(a.get("press_enter")))
 def type_text(text: str, press_enter: bool = False) -> str:
     time.sleep(0.3)  # ať se uvolní klávesy (např. pravý Ctrl)
     _ensure_user_window()
@@ -189,6 +216,10 @@ def type_text(text: str, press_enter: bool = False) -> str:
        "okno": {"type": "string", "description": "nejdřív přepnout do okna s tímto názvem (např. 'Audacity'); "
                                                  "když se teprve otevírá, chvíli počká", "optional": True}})
 def press_keys(keys: str, times: int = 1, okno: str | None = None) -> str:
+    parts = {k.strip().lower() for k in keys.replace("-", "+").split("+")}
+    if parts & {"win", "windows", "left windows", "right windows", "lwin", "rwin", "super", "cmd", "meta"}:
+        raise PermissionError("Zkratky s klávesou Windows z bezpečnostních důvodů nemačkám "
+                              "(Win+R by otevřelo okno pro spouštění příkazů).")
     time.sleep(0.2)
     if okno:
         if not wait_and_focus(okno, timeout=10):

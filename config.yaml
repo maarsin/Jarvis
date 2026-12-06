@@ -112,9 +112,9 @@ brain:
 # Složité úkoly ("najdi mi levná sluchátka") Jarvis předá agentovi Claude Code.
 # Funguje jen pokud máš nainstalovaný Claude Code a předplatné Claude. Jinak to nevadí.
 agent:
-  # Read/Glob/Grep = čtení, WebSearch/WebFetch = web, Task/Agent = pomocní agenti, Skill = skilly.
-  # Nic z toho v PC nic nemění.
-  allowed_tools: "Read,Glob,Grep,WebSearch,WebFetch,Task,Agent,Skill"
+  # WebSearch/WebFetch = web, Task/Agent = pomocní agenti, Skill = skilly. Nic z toho v PC nic nemění.
+  # Čtení souborů je kvůli bezpečnosti vypnuté – agent by mohl přečíst .env s klíči.
+  allowed_tools: "WebSearch,WebFetch,Task,Agent,Skill"
   timeout_seconds: 600
   # workdir: výchozí je složka "agent" vedle main.py (pokyny CLAUDE.md a skilly)
 

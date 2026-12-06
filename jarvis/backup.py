@@ -49,7 +49,7 @@ def last_backup(cfg: dict) -> dt.datetime | None:
 
 def run_if_due(cfg: dict) -> Path | None:
     """Záloha, pokud poslední je starší než den (volá se při startu Jarvise)."""
-    if not (cfg.get("backup") or {}).get("enabled", True):
+    if not (cfg.get("backup") or {}).get("enabled", False):
         return None
     last = last_backup(cfg)
     if last and dt.datetime.now() - last < dt.timedelta(hours=24):

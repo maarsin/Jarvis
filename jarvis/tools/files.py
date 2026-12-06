@@ -22,7 +22,13 @@ def _safe_name(name: str) -> str:
     return name[:80]
 
 
-@tool("Otevře soubor z plochy nebo dokumentů podle (části) názvu – např. 'otevři tu uloženou básničku'. "
+# Bezpečnost: otevírá jen dokumenty, obrázky a média – žádné programy ani skripty (.exe, .bat, .ps1…)
+SAFE_EXT = {".txt", ".md", ".rtf", ".pdf", ".doc", ".docx", ".odt", ".xls", ".xlsx", ".ods", ".csv",
+            ".ppt", ".pptx", ".odp", ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".heic",
+            ".mp3", ".wav", ".flac", ".m4a", ".ogg", ".mp4", ".mkv", ".avi", ".mov", ".wmv"}
+
+
+@tool("Otevře soubor (dokument, obrázek, hudbu, video – ne programy) z plochy nebo dokumentů podle (části) názvu – např. 'otevři tu uloženou básničku'. "
       "Bez přesného názvu otevře naposledy změněný soubor, jehož název obsahuje hledané slovo.",
       {"nazev": {"type": "string", "description": "název nebo jeho část, např. 'básnička'"},
        "slozka": {"type": "string", "enum": ["plocha", "dokumenty"], "optional": True}})
@@ -34,7 +40,7 @@ def open_file(nazev: str, slozka: str = "plocha") -> str:
     hits = []
     for folder in folders:
         for p in folder.iterdir():
-            if p.is_file() and p.suffix.lower() not in (".lnk", ".ini") and want in normalize(p.stem):
+            if p.is_file() and p.suffix.lower() in SAFE_EXT and want in normalize(p.stem):
                 hits.append(p)
     if not hits:
         raise LookupError(f"Soubor obsahující '{nazev}' jsem na ploše ani v dokumentech nenašel.")

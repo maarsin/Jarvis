@@ -19,11 +19,20 @@ ALIASES = {
     "průzkumník": "explorer", "pruzkumnik": "explorer", "explorer": "explorer",
     "správce úloh": "taskmgr", "task manager": "taskmgr",
     "nastavení": "ms-settings:", "settings": "ms-settings:",
-    "terminál": "wt", "terminal": "wt", "powershell": "powershell", "cmd": "cmd",
     "paint": "mspaint",
     "edge": "msedge", "microsoft edge": "msedge", "msedge": "msedge",
     "chrome": "chrome", "google chrome": "chrome",
 }
+
+# Bezpečnost: příkazové řádky Jarvis neotevírá (pokyn schovaný v e-mailu/na webu by je mohl zneužít).
+SHELL_WORDS = ("powershell", "pwsh", "cmd", "příkazový řádek", "prikazovy radek", "command prompt",
+               "terminál", "terminal", "wsl", "bash", "ubuntu", "git bash")
+
+
+def _is_shell(name: str) -> bool:
+    low = name.lower().strip().removesuffix(".exe")
+    return low in ("wt", "cmd", "pwsh") or any(w in low for w in SHELL_WORDS if len(w) > 3)
+
 
 _start_apps: list[dict] | None = None
 
@@ -62,6 +71,10 @@ def _find_app(name: str) -> dict | None:
 def open_app(name: str) -> str:
     from . import windows_ctl as w
 
+    shell_msg = ("Příkazovou řádku, PowerShell ani terminál z bezpečnostních důvodů neotevírám – "
+                 "to musí uživatel udělat sám.")
+    if _is_shell(name):
+        raise PermissionError(shell_msg)
     before = {h for h, _ in w._windows()}
     target = ALIASES.get(name.lower().strip())
     if target:
@@ -71,6 +84,8 @@ def open_app(name: str) -> str:
         app = _find_app(name)
         if not app:
             raise LookupError(f"Aplikaci '{name}' jsem v nabídce Start nenašel.")
+        if _is_shell(app["Name"]) or _is_shell(app["AppID"].split("\\")[-1]):
+            raise PermissionError(shell_msg)
         subprocess.Popen(["explorer.exe", f"shell:AppsFolder\\{app['AppID']}"])
         shown = app["Name"]
     # počkat na okno aplikace a přepnout se do něj (ať další klávesy jdou tam, ne do Jarvise)
@@ -78,15 +93,27 @@ def open_app(name: str) -> str:
     return f"Spuštěno a aktivní: {title}" if title else f"Spuštěno: {shown} (okno se zatím neukázalo)"
 
 
-@tool("Zavře běžící aplikaci (ukončí její procesy). Neuložená práce se může ztratit.",
+# Běžné názvy → přesný název procesu (bez .exe)
+PROCESS_NAMES = {
+    "edge": "msedge", "microsoft edge": "msedge", "chrome": "chrome", "google chrome": "chrome",
+    "firefox": "firefox", "word": "winword", "excel": "excel", "powerpoint": "powerpnt",
+    "outlook": "olk", "nový outlook": "olk", "klasický outlook": "outlook", "spotify": "spotify",
+    "poznámkový blok": "notepad", "kalkulačka": "calculatorapp", "paint": "mspaint",
+    "vlc": "vlc", "steam": "steam", "discord": "discord", "teams": "ms-teams", "audacity": "audacity",
+}
+
+
+@tool("Zavře běžící aplikaci (ukončí procesy s PŘESNÝM názvem). Neuložená práce se může ztratit. "
+      "name = název aplikace nebo procesu (edge, chrome, word, spotify…).",
       {"name": {"type": "string", "description": "Název procesu/aplikace, např. 'spotify' nebo 'chrome'"}},
       dangerous=True)
 def close_app(name: str) -> str:
-    low = name.lower().removesuffix(".exe")
+    low = name.lower().strip().removesuffix(".exe")
+    low = PROCESS_NAMES.get(low, low)
     killed = set()
     for p in psutil.process_iter(["name"]):
         pname = (p.info["name"] or "").lower()
-        if pname.removesuffix(".exe") == low or (len(low) >= 4 and low in pname):
+        if pname.removesuffix(".exe") == low:           # jen PŘESNÝ název (ne "edge" v msedgewebview2)
             try:
                 p.terminate()
                 killed.add(p.info["name"])

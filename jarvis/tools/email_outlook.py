@@ -242,14 +242,29 @@ def search_email(dotaz: str, pocet: int = 5) -> dict:
             "poznamka": "cislo platí pro read_email/reply_email/draft_email/delete_email se z_hledani=true."}
 
 
+def _precheck_mail(cislo: int, unread_only: bool = False, z_hledani: bool = False, **_) -> dict:
+    """Před potvrzením najde KONKRÉTNÍ mail: uživatel uslyší odesílatele a předmět a smaže se právě
+    ten (podle EntryID) – i kdyby mezitím přišla nová pošta a čísla se posunula."""
+    m = _get_mail(cislo, unread_only, z_hledani)
+    return {"_popis": f"od {_sender(m)}, předmět {m.Subject or '(bez předmětu)'}",
+            "_entry": m.EntryID, "_store": m.Parent.StoreID}
+
+
+def _confirmed_mail(cislo: int, unread_only: bool, z_hledani: bool, _entry: str, _store: str):
+    if _entry:
+        return _ns().GetItemFromID(_entry, _store)
+    return _get_mail(cislo, unread_only, z_hledani)
+
+
 @tool("SMAŽE e-mail (cislo z check_email) – přesune ho do Odstraněné pošty, odkud jde vrátit. "
       "Uživatel potvrdí. Toto je výchozí volba i u reklam.",
       {"cislo": {"type": "integer"},
        "unread_only": {"type": "boolean", "optional": True},
        "z_hledani": {"type": "boolean", "description": "cislo je z search_email", "optional": True}},
-      dangerous=True)
-def delete_email(cislo: int, unread_only: bool = False, z_hledani: bool = False) -> str:
-    m = _get_mail(cislo, unread_only, z_hledani)
+      dangerous=True, precheck=_precheck_mail)
+def delete_email(cislo: int, unread_only: bool = False, z_hledani: bool = False,
+                 _popis: str = "", _entry: str = "", _store: str = "") -> str:
+    m = _confirmed_mail(cislo, unread_only, z_hledani, _entry, _store)
     info = f"{_sender(m)} – {m.Subject}"
     m.Delete()                      # Outlook ho přesune do Odstraněné pošty
     return f"Přesunuto do Odstraněné pošty: {info}"
@@ -271,11 +286,12 @@ def _unsubscribe_links(m) -> list[str]:
       "Uživatel nejdřív potvrdí. Použij JEN když uživatel výslovně řekne 'odhlas mě' – sám to nenabízej.",
       {"cislo": {"type": "integer"},
        "unread_only": {"type": "boolean", "optional": True}},
-      dangerous=True)
-def unsubscribe_email(cislo: int, unread_only: bool = False) -> str:
+      dangerous=True, precheck=_precheck_mail)
+def unsubscribe_email(cislo: int, unread_only: bool = False,
+                      _popis: str = "", _entry: str = "", _store: str = "") -> str:
     import webbrowser
 
-    m = _get_mail(cislo, unread_only)
+    m = _confirmed_mail(cislo, unread_only, False, _entry, _store)
     links = _unsubscribe_links(m)
     web = next((l for l in links if l.lower().startswith("https://")), None) or \
         next((l for l in links if l.lower().startswith("http://")), None)

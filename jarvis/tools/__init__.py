@@ -20,6 +20,7 @@ class Tool:
     func: Callable[..., Any]
     dangerous: bool = False
     precheck: Callable[..., Any] | None = None   # kontrola PŘED potvrzením (např. existuje adresát?)
+    danger_if: Callable[[dict], bool] | None = None   # nebezpečné jen s některými údaji (např. Enter)
 
 
 TOOLS: dict[str, Tool] = {}
@@ -30,7 +31,7 @@ ConfirmFn = Callable[[str, dict], bool]
 
 
 def tool(description: str, parameters: dict | None = None, dangerous: bool = False,
-         precheck: Callable[..., Any] | None = None):
+         precheck: Callable[..., Any] | None = None, danger_if: Callable[[dict], bool] | None = None):
     """Dekorátor pro registraci nástroje. `parameters` = JSON schema vlastností.
     `precheck(**args)` se spustí před potvrzením; výjimka = nástroj selže a uživatel nic nepotvrzuje."""
     def deco(func):
@@ -40,7 +41,7 @@ def tool(description: str, parameters: dict | None = None, dangerous: bool = Fal
             "properties": props,
             "required": [k for k, v in props.items() if not v.pop("optional", False)],
         }
-        TOOLS[func.__name__] = Tool(func.__name__, description, schema, func, dangerous, precheck)
+        TOOLS[func.__name__] = Tool(func.__name__, description, schema, func, dangerous, precheck, danger_if)
         return func
     return deco
 
@@ -84,7 +85,7 @@ def execute(name: str, args: dict, confirm: ConfirmFn) -> str:
         except Exception as e:  # noqa: BLE001
             return json.dumps({"status": "failed", "error": f"{e} Nic jsem neudělal ani se neptal na potvrzení."},
                               ensure_ascii=False)
-    if t.dangerous:
+    if t.dangerous or (t.danger_if and t.danger_if(args)):
         answer = confirm(name, args)            # True = ano, False = uživatel řekl NE, None = nerozuměl
         if answer is False:
             return json.dumps({"status": "cancelled", "error":

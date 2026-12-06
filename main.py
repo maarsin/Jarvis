@@ -1,4 +1,4 @@
-﻿"""JARVIS – spouštěcí bod.  Použití:  python main.py"""
+"""JARVIS – spouštěcí bod.  Použití:  python main.py"""
 from __future__ import annotations
 
 import json
@@ -45,14 +45,18 @@ def describe_action(name: str, args: dict) -> str:
     if name == "close_app":
         return f"Opravdu mám zavřít {args.get('name', 'aplikaci')}?"
     if name == "run_powershell":
-        return "Opravdu mám spustit příkaz v PowerShellu, který vidíš v okně?"
+        return (f"Pozor, příkaz pro PowerShell zní: {args.get('command', '')} … Konec příkazu. "
+                f"Opravdu ho mám spustit?")
+    if name == "type_text":
+        return f"Mám napsat: {args.get('text', '')} … a odeslat to Enterem?"
     if name == "reply_email":
         komu = "všem" if args.get("reply_all") else "odesílateli"
         return (f"Odpověď {komu} zní: {args.get('text', '')} … Konec textu. Mám ji odeslat?")
     if name == "delete_email":
-        return f"Mám smazat e-mail číslo {args.get('cislo')}? Půjde do Odstraněné pošty."
+        return (f"Mám smazat e-mail {args.get('_popis') or 'číslo ' + str(args.get('cislo'))}? "
+                f"Půjde do Odstraněné pošty.")
     if name == "unsubscribe_email":
-        return f"Mám otevřít odhlášení odběru u e-mailu číslo {args.get('cislo')}?"
+        return f"Mám otevřít odhlášení odběru u e-mailu {args.get('_popis') or 'číslo ' + str(args.get('cislo'))}?"
     if name == "delegate_to_agent":
         return f"Mám předat agentovi úkol: {args.get('ukol', '')}?"
     if name == "send_email":

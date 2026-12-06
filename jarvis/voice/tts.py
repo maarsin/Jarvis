@@ -296,7 +296,7 @@ class GeminiTTS(BaseTTS):
         try:
             r = httpx.post(
                 f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent",
-                params={"key": self.key}, timeout=30, json={
+                headers={"x-goog-api-key": self.key}, timeout=30, json={   # klíč v hlavičce, ne v adrese (logy)
                     "contents": [{"parts": [{"text": text}]}],
                     "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
                         "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": self.voice}}}}})
