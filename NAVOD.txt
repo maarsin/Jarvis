@@ -1,0 +1,125 @@
+=====================================================
+  JARVIS – hlasový AI asistent pro Windows
+  Návod pro začátečníky
+=====================================================
+
+Jarvis je hlasový asistent: oslovíš ho „Jarvisi, …“ a on ti odpoví nahlas.
+Umí pustit hudbu z YouTube, zesílit/ztišit zvuk, otevřít aplikaci nebo web,
+říct počasí, nastavit připomínku, přečíst článek, podívat se na obrazovku,
+psát diktovaný text a (s klasickým Outlookem) číst a psát e-maily a kalendář.
+
+
+-----------------------------------------------------
+1) CO POTŘEBUJEŠ
+-----------------------------------------------------
+- Windows 10 nebo 11.
+- Mikrofon (nejlépe headset) a reproduktory/sluchátka.
+- Internet.
+- Asi 5 GB volného místa (balíčky + model pro rozpoznávání řeči).
+- Grafika NVIDIA je VOLITELNÁ. S ní je rozpoznávání řeči rychlé a přesné.
+  Bez ní Jarvis běží na procesoru – funguje, ale je pomalejší a hůř rozumí.
+- Pošta a kalendář fungují jen s KLASICKÝM Outlookem (desktopová aplikace
+  Microsoft Outlook). S webovým Outlookem ani s aplikací „Pošta“ to nejde.
+  Bez Outlooku zbytek Jarvise funguje normálně.
+
+
+-----------------------------------------------------
+2) ZÍSKEJ KLÍČ GEMINI (ZDARMA)
+-----------------------------------------------------
+Jarvis používá umělou inteligenci Google Gemini. Klíč je zdarma (s denními limity).
+
+  1. Otevři https://aistudio.google.com a přihlas se Google účtem.
+  2. Klikni na „Get API key“ (Získat klíč API) → „Create API key“.
+  3. Klíč (dlouhý text začínající „AIza…“) zkopíruj.
+
+Klíč NIKOMU neposílej a nikde ho nezveřejňuj – je jako heslo.
+
+Volitelně OpenAI (placené, režimy „GPT“ a „GPT Live“):
+  https://platform.openai.com → API keys → Create new secret key.
+  Musíš si tam nabít kredit (např. 5 $). Bez OpenAI klíče vše jede přes Gemini.
+
+
+-----------------------------------------------------
+3) INSTALACE
+-----------------------------------------------------
+  1. ZIP rozbal do nějaké složky, např. C:\Jarvis
+     (pravým tlačítkem na ZIP → Extrahovat vše). Nespouštěj nic přímo ze ZIPu.
+  2. Ve složce dvakrát klikni na  instalovat.bat
+     - Když Windows ukáže modré okno „Systém Windows ochránil počítač“,
+       klikni na „Další informace“ → „Přesto spustit“.
+     - Když nemáš Python 3.12, instalátor se zeptá, jestli ho má nainstalovat –
+       stiskni A (ano).
+     - Pak se stahují balíčky – trvá to pár minut.
+     - Když máš grafiku NVIDIA, zeptá se na knihovny CUDA – doporučuji A (ano).
+  3. Na konci se otevře Poznámkový blok se souborem .env.
+     Za  GEMINI_API_KEY=  vlož svůj klíč, takže řádek vypadá třeba takto:
+         GEMINI_API_KEY=AIzaSy...tvůj-klíč...
+     (bez mezer a bez uvozovek). Ulož (Ctrl+S) a zavři.
+     Máš-li OpenAI klíč, vlož ho stejně za  OPENAI_API_KEY=
+
+Soubor .env později najdeš ve složce Jarvise (otevřeš ho Poznámkovým blokem).
+
+
+-----------------------------------------------------
+4) NASTAV SVÉ JMÉNO A MĚSTO
+-----------------------------------------------------
+Ve složce Jarvise otevři soubor  config.yaml  Poznámkovým blokem
+(pravým tlačítkem → Otevřít v programu → Poznámkový blok) a uprav:
+
+    user_name: příteli     ← jak tě má Jarvis oslovovat (5. pád: Petře, Jano…)
+    signature: ""          ← tvoje jméno pod e-maily, např.  signature: Petr
+    location: Praha        ← tvoje město pro počasí
+
+Pozor: mezery na začátku řádků a dvojtečky nech, jak jsou. Ulož a zavři.
+Používáš nový Outlook místo klasického? Změň  client: classic  na  client: new
+
+
+-----------------------------------------------------
+5) SPUŠTĚNÍ
+-----------------------------------------------------
+Dvakrát klikni na zástupce „Jarvis“ na ploše (nebo na  spustit.bat  ve složce).
+
+Objeví se okno s modrým reaktorem. PRVNÍ spuštění trvá déle (i několik minut),
+protože se stahuje model pro rozpoznávání řeči. Další spuštění jsou rychlá.
+
+Pak prostě mluv:
+    „Jarvisi, jaké bude počasí?“
+    „Jarvisi, pusť nějakou písničku.“
+    „Jarvisi, zesil.“
+    „Jarvisi, otevři YouTube.“
+    „Jarvisi, připomeň mi za deset minut čaj.“
+    „Jarvisi, co je na obrazovce?“
+
+Oslovení je  „Jarvisi“  (česky, 5. pád). Po odpovědi můžeš pár sekund
+navázat i bez oslovení. Místo oslovení můžeš držet pravý Ctrl a mluvit;
+stisk pravého Ctrl během odpovědi Jarvise přeruší.
+
+Režimy přepneš tlačítky v okně nebo hlasem („Jarvisi, přepni na Gemini Live“):
+  Gemini       – zdarma, výchozí
+  Gemini Live  – zdarma, rychlejší „živý“ rozhovor
+  GPT, GPT Live – jen s OpenAI klíčem (placené)
+
+Nebezpečné věci (odeslání e-mailu, mazání, zavírání aplikací) musíš vždy
+potvrdit sám – Jarvis je nemůže udělat bez tebe.
+
+
+-----------------------------------------------------
+6) KDYŽ NĚCO NEFUNGUJE
+-----------------------------------------------------
+- Spusť  spustit_s_konzoli.bat  – v černém okně uvidíš, kde je chyba.
+- „Chybí API klíč“ → klíč není v souboru .env (viz bod 3).
+- Jarvis tě neslyší → zkontroluj ve Windows výchozí mikrofon
+  (Nastavení → Systém → Zvuk → Vstup). V config.yaml můžeš u  mic_threshold
+  zkusit menší číslo, např.  mic_threshold: 0.005
+- Gemini hlásí limit → bezplatný tarif má denní limity; zkus to později
+  nebo přepni na jiný režim.
+- Instalace selhala → zkontroluj internet a spusť instalovat.bat znovu.
+
+
+-----------------------------------------------------
+SOUKROMÍ
+-----------------------------------------------------
+Klíče jsou jen v souboru .env u tebe v počítači. Paměť a připomínky Jarvis
+ukládá do složky data. Když budeš Jarvise posílat dál, soubor .env a složku
+data NIKOMU neposílej – rozbal raději původní ZIP.
+Hlas a texty jdou ke zpracování do Googlu (Gemini), případně OpenAI.

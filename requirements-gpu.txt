@@ -1,0 +1,4 @@
+# Volitelné: knihovny CUDA, aby rozpoznávání řeči běželo na grafice NVIDIA (rychlejší a přesnější).
+# Instalátor je nabídne sám, když najde grafiku NVIDIA. Velikost asi 1 GB.
+nvidia-cublas-cu12==12.9.2.10
+nvidia-cudnn-cu12==9.28.1.4

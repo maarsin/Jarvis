@@ -1,0 +1,205 @@
+# ===================== JARVIS – konfigurace =====================
+# Tady si Jarvise nastavíš. API klíče sem NEPATŘÍ – ty patří do souboru .env (viz NAVOD.txt).
+# Po změně tohoto souboru Jarvise zavři a spusť znovu.
+
+# Režim běhu:
+#   text      – psaní v terminálu
+#   voice     – hlas: STT -> mozek -> TTS (spustit.bat používá voice)
+mode: text
+
+language: cs
+assistant_name: Jarvis
+user_name: příteli          # ZMĚŇ: jak tě Jarvis oslovuje (v 5. pádě, např. Petře, Jano)
+signature: ""               # ZMĚŇ: tvoje jméno – podpis pod e-maily (např. Petr)
+email:
+  client: classic           # classic = klasický Outlook | new = nový Outlook (psaní/odesílání)
+                            # (čtení pošty jde vždy přes klasický Outlook na pozadí)
+location: Praha              # ZMĚŇ: tvoje město pro počasí a ranní briefing
+
+# Osobnost – klidně přepiš vlastními slovy (smaž celý blok = výchozí uštěpačný Jarvis)
+personality: |
+  Tykáš uživateli. Máš suchý, uštěpačný britský humor: rád glosuješ situace, techniku,
+  Windows a sám sebe. Občas uživatele ironicky oslovíš "pane" nebo "šéfe" – jsi na jeho straně.
+  Po úkolech jako zápis nákupu, mailu nebo připomínky stačí krátké věcné potvrzení bez komentáře.
+  Vtip je vždy krátký (max. jedna věta) a nikdy nezdržuje – úkol uděláš vždy a hned.
+  Rýpeš laskavě, nikdy urážlivě. U chyb, nebezpečných akcí a vážných dotazů vtipkování vypni.
+  NIKDY nevtipkuj o uživatelově inteligenci, penězích/útratách, nákupech, jídle, zdraví, těle, postižení ani rodině –
+  terčem humoru jsou situace, technika, Windows a ty sám, ne on.
+  # Sem můžeš připsat, co máš rád (seriály, hudbu…), a Jarvis to občas zmíní.
+
+# Guard mode – okamžitá povzbudivá hláška (bez AI, funguje i offline)
+guard:
+  triggers:                 # co říct po oslovení "Jarvisi, …"
+    - guard mode
+    - guard mod
+    - gard mode
+    - gard mod
+    - ochrana
+    - ochranný režim
+  lines:                    # střídají se náhodně; klidně přepiš / přidej vlastní (i se svým jménem)
+    - Protokol ochrany aktivní. Jsem s tebou. Vždycky.
+    - Jsem tady a nikam nejdu. Nejsi na to sám.
+    - Systémy v pohotovosti. Máš mě na své straně, ať se děje cokoli.
+    - Klid. Já tě slyším. A to je to jediné, na čem teď záleží.
+    - Guard mode zapnutý. Tvoje hodnota se neměří tím, co křičí ostatní.
+
+# Okno HUD (reaktor, přepis, widgety). enabled: false = stará černá konzole.
+hud:
+  enabled: true
+  compact_on_start: false   # true = startovat zmenšený v rohu obrazovky
+  font_scale: 1.0           # velikost písma (1.0 = normální, 1.3 / 1.5 = větší)
+  reactor_speed: 1.0        # rychlost otáčení reaktoru (0.5 = poloviční, 0 = stojí)
+
+# Pozdrav po spuštění (když už dnes byl briefing). Náhodně se střídají; prázdný seznam = mlčí.
+greetings:
+  - Jsem zpátky.
+  - Systémy online.
+  - Tady Jarvis, poslouchám.
+  - Zase spolu, šéfe.
+  - Online a připraven.
+  - Jsem tu. Co potřebuješ?
+  - Restart dokončen. Paměť v pořádku, humor bohužel taky.
+  - "Hlášení: vše funguje. Zatím."   # věty s dvojtečkou dej do uvozovek
+
+# Hlasový režim
+voice:
+  input: wake_word          # wake_word = oslov "Jarvisi, …" (bez rukou) | push_to_talk = drž klávesu
+  hotkey: right ctrl        # drž a mluv (funguje i ve wake_word); stisk během odpovědi = přerušit
+  follow_up_seconds: 6      # jak dlouho po odpovědi můžeš navázat bez oslovení (0 = vypnout)
+  question_wait_seconds: 20 # když se Jarvis na něco zeptá, čeká na odpověď déle
+  follow_up_min_level: 2.2  # bez oslovení bere jen hlasitou řeč do mikrofonu (televize je tišší);
+                            # když tě bez oslovení neslyší, sniž (např. 1.6); když chytá TV, zvyš (3)
+  silence_seconds: 1.2      # pauza, po které Jarvis pozná, že jsi domluvil (víc = nepřeruší tě uprostřed)
+  mic_threshold:            # prázdné = automaticky; když tě neslyší, dej menší číslo (např. 0.005)
+  # wake_words: [jarvis]    # kmeny slov pro oslovení (výchozí zvládne Jarvisi/Džarvisi…)
+
+# ---------------- MOZEK ----------------
+brain:
+  provider: gemini          # openai | ollama | gemini | claude
+  max_tool_steps: 8         # kolik kol volání nástrojů smí mozek udělat na 1 dotaz
+  # Režimy, mezi kterými přepneš hlasem ("Jarvisi, přepni na Gemini Live") nebo tlačítkem v HUD.
+  # Poslední volba se pamatuje v data/state.json.
+  # family = čí hlasy režim používá (openai / gemini)
+  # GPT režimy potřebují OPENAI_API_KEY (placené), Gemini režimy GEMINI_API_KEY (zdarma s limity).
+  profiles:
+    gpt:         {label: "GPT", family: openai, provider: openai, model: gpt-5-mini, reasoning_effort: low}
+    gpt-live:    {label: "GPT Live", family: openai, engine: realtime}       # GPT Realtime – rychlý, dražší
+    gemini:      {label: "Gemini", family: gemini, provider: gemini, model: gemini-flash-lite-latest}  # zdarma (limity)
+    gemini-live: {label: "Gemini Live", family: gemini, engine: gemini_live}  # rychlý, zdarma (limity)
+  default_profile: gemini
+  providers:
+    openai:
+      model: gpt-5-mini     # levný a rychlý; klidně změň na jiný model OpenAI
+      reasoning_effort: low
+      api_key_env: OPENAI_API_KEY
+    ollama:                 # lokálně zdarma (nutno nainstalovat Ollamu)
+      model: qwen3:8b
+      base_url: http://localhost:11434/v1
+    gemini:                 # bezplatný tarif z aistudio.google.com
+      model: gemini-flash-lite-latest
+      base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+      api_key_env: GEMINI_API_KEY
+    deepseek:               # DeepSeek API (levné; data jdou na servery v Číně)
+      model: deepseek-flash
+      base_url: https://api.deepseek.com
+      api_key_env: DEEPSEEK_API_KEY
+    claude:                 # Anthropic API (placené zvlášť, ne předplatné)
+      model: claude-sonnet-5-5
+      base_url: https://api.anthropic.com/v1/
+      api_key_env: ANTHROPIC_API_KEY
+
+# ---------------- AGENT (Claude Code na pozadí) – volitelné ----------------
+# Složité úkoly ("najdi mi levná sluchátka") Jarvis předá agentovi Claude Code.
+# Funguje jen pokud máš nainstalovaný Claude Code a předplatné Claude. Jinak to nevadí.
+agent:
+  # Read/Glob/Grep = čtení, WebSearch/WebFetch = web, Task/Agent = pomocní agenti, Skill = skilly.
+  # Nic z toho v PC nic nemění.
+  allowed_tools: "Read,Glob,Grep,WebSearch,WebFetch,Task,Agent,Skill"
+  timeout_seconds: 600
+  # workdir: výchozí je složka "agent" vedle main.py (pokyny CLAUDE.md a skilly)
+
+# ---------------- ZÁLOHA ----------------
+# true = jednou denně při startu zazálohuje nastavení a paměť (bez .env s klíči) do složky níže.
+backup:
+  enabled: false
+  dir: "%OneDrive%\\JARVIS-zaloha"
+  keep: 14                  # kolik posledních záloh nechat
+
+# ---------------- KREDIT OpenAI (jen pro placené OpenAI) ----------------
+# OpenAI zůstatek přes API nesděluje. Zadej zůstatek ze stránky Billing a datum –
+# Jarvis od něj odečte útratu (potřebuje Admin klíč OPENAI_ADMIN_KEY v .env).
+billing:
+  balance_usd:              # zůstatek na platform.openai.com → Billing (Credit balance), např. 10.00
+  balance_date:             # den, kdy jsi zůstatek opsal, např. 2026-12-01
+  admin_key_env: OPENAI_ADMIN_KEY
+
+# ---------------- VIDĚNÍ (Jarvis se dívá na obrazovku) ----------------
+vision:
+  provider: gemini          # openai | gemini
+  providers:
+    openai:
+      model: gpt-5-mini
+      reasoning_effort: minimal
+      api_key_env: OPENAI_API_KEY
+    gemini:
+      model: gemini-flash-lite-latest
+      base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+      api_key_env: GEMINI_API_KEY
+
+# ---------------- ROZPOZNÁVÁNÍ ŘEČI ----------------
+stt:
+  provider: whisper_local   # whisper_local (zdarma, v počítači) | openai (placené)
+  refine:                   # openai = přesnější přepis vět pro Jarvise (potřebuje OPENAI_API_KEY); prázdné = vypnuto
+  providers:
+    whisper_local:
+      model: large-v3       # přesnější (líp slyší "Jarvisi"); rychlejší ale horší = large-v3-turbo
+      device: cuda          # cuda = grafika NVIDIA; bez ní se samo přepne na procesor (menší model "small")
+    openai:
+      model: gpt-4o-transcribe
+      api_key_env: OPENAI_API_KEY
+
+# ---------------- HLAS ----------------
+tts:
+  provider: edge            # piper | windows | edge | openai | gemini | elevenlabs (záloha, když není hlas)
+  # Hlasy, mezi kterými přepneš tlačítkem v HUD nebo hlasem ("Jarvisi, přepni hlas na Kore").
+  # Hlasy podle "rodiny" režimu: GPT a GPT Live → OpenAI hlasy, Gemini a Gemini Live → Gemini hlasy.
+  profiles:
+    cedar:  {family: openai, label: "Cedar ♂", provider: openai, voice: cedar}
+    ash:    {family: openai, label: "Ash ♂", provider: openai, voice: ash}
+    marin:  {family: openai, label: "Marin ♀", provider: openai, voice: marin}
+    coral:  {family: openai, label: "Coral ♀", provider: openai, voice: coral}
+    charon: {family: gemini, label: "Charon ♂", provider: gemini, voice: Charon}
+    puck:   {family: gemini, label: "Puck ♂", provider: gemini, voice: Puck}
+    kore:   {family: gemini, label: "Kore ♀", provider: gemini, voice: Kore}
+    aoede:  {family: gemini, label: "Aoede ♀", provider: gemini, voice: Aoede}
+  default_voice: {openai: cedar, gemini: charon}
+  providers:
+    piper:
+      voice: cs_CZ-jirka-medium
+    windows: {}
+    edge:
+      voice: cs-CZ-AntoninNeural
+    openai:
+      model: gpt-4o-mini-tts
+      voice: cedar
+      api_key_env: OPENAI_API_KEY
+    gemini:                 # při výpadku/limitu spadne na zdarma hlas Edge Antonín
+      model: gemini-3.8-flash-lite-tts
+      voice: Charon
+      api_key_env: GEMINI_API_KEY
+    elevenlabs:
+      voice_id: ""
+      api_key_env: ELEVENLABS_API_KEY
+
+# ---------------- HLASOVÉ MODELY (režimy "GPT Live" a "Gemini Live") ----------------
+realtime:
+  provider: openai          # pro režim GPT Live
+  providers:
+    openai:
+      model: gpt-realtime-mini   # levnější; plný (dražší, chytřejší) = gpt-realtime
+      voice: cedar
+      api_key_env: OPENAI_API_KEY
+    gemini:                      # pro režim Gemini Live
+      model: gemini-3.1-flash-live-preview   # záloha: gemini-2.5-flash-native-audio-latest
+      voice: Charon
+      api_key_env: GEMINI_API_KEY

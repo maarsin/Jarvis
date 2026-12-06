@@ -1,0 +1,14 @@
+# API klíče – nikdy na GitHub
+.env
+
+# instalace a stažené modely
+.venv/
+models/
+__pycache__/
+*.pyc
+
+# osobní data Jarvise (paměť, připomínky, logy)
+data/*
+!data/README.txt
+
+*.zip

@@ -1,0 +1,34 @@
+"""Nástroje pro připomínky."""
+from __future__ import annotations
+
+from ..scheduler import STORE, parse_when
+from . import tool
+
+
+@tool("Nastaví připomínku, kterou Jarvis v daný čas ŘEKNE NAHLAS – použij na každé 'připomeň mi…'. "
+      "Zadej buď in_minutes (za kolik minut), nebo at ('HH:MM' pro dnešek/nejbližší, nebo 'YYYY-MM-DDTHH:MM'). "
+      "Text připomínky napiš tak, aby dával smysl i zítra (např. i s názvy věcí).",
+      {"text": {"type": "string", "description": "Co připomenout, např. 'vzít si léky'"},
+       "in_minutes": {"type": "number", "optional": True},
+       "at": {"type": "string", "optional": True}})
+def set_reminder(text: str, in_minutes: float | None = None, at: str | None = None) -> dict:
+    item = STORE.add(text, parse_when(at, in_minutes))
+    return {"nastaveno": item["text"], "kdy": _fmt(item["when"]), "id": item["id"]}
+
+
+def _fmt(when: str) -> str:
+    return when.replace("T", " ")[:16]
+
+
+@tool("Vypíše nadcházející připomínky.")
+def list_reminders() -> list[dict]:
+    return [{"id": i["id"], "text": i["text"], "kdy": _fmt(i["when"])} for i in STORE.upcoming()]
+
+
+@tool("Zruší připomínku podle id (id zjistíš přes list_reminders).",
+      {"id": {"type": "string"}})
+def cancel_reminder(id: str) -> str:  # noqa: A002
+    item = STORE.remove(id)
+    if not item:
+        raise LookupError(f"Připomínka {id} neexistuje.")
+    return f"Zrušeno: {item['text']}"
