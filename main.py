@@ -312,8 +312,12 @@ def run_voice(cfg: dict) -> None:
             return False
         rt = rt_holder["engine"]
         label = "Gemini Live" if type(rt).__name__ == "GeminiLiveEngine" else "Realtime"
-        parts = [f"{label}: první zvuk {rt.first_audio:.1f}s" if rt.first_audio else label,
-                 f"celkem {time.time() - t:.1f}s"]
+        lt = listener.timings
+        parts = [f"přepis {lt['stt']:.1f}s"] if lt.get("stt") else []
+        if lt.get("refine"):
+            parts.append(f"přesný přepis {lt['refine']:.1f}s")
+        parts += [f"{label}: první zvuk {rt.first_audio:.1f}s" if rt.first_audio else label,
+                  f"celkem {time.time() - t:.1f}s"]
         if rt.tool_seconds >= 0.1:
             parts.append(f"nástroje {rt.tool_seconds:.1f}s")
         print(f"{GREY}  ⏱ {' · '.join(parts)}{RESET}")

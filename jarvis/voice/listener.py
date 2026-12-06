@@ -212,7 +212,11 @@ class Listener:
         if (rest is None and self.direct_level and self.last_level >= self.direct_level
                 and len(normalize(text).split()) >= 2 and looks_czech(text)):
             # hlasitě přímo do headsetu = uživatel mluví na Jarvise (TV a lidé v místnosti mají 1–2×)
-            better = self.refine(audio, text, force=True) or text
+            from ..brains import CURRENT
+            if CURRENT.get("engine") in ("realtime", "gemini_live"):
+                better = text      # Live model dostane zvuk sám – placený přepis jen zdržoval (1–2 s)
+            else:
+                better = self.refine(audio, text, force=True) or text
             if len(normalize(better).split()) >= 2 and looks_czech(better):
                 print(f"\033[90m  (bez oslovení, ale nahlas do mikrofonu [{self.last_level:.1f}×] – beru: "
                       f"{better})\033[0m")

@@ -62,10 +62,16 @@ class RealtimeEngine:
         threading.Thread(target=self._reader, args=(self.ws,), daemon=True).start()
         self._send({"type": "session.update", "session": self._session()})
 
+    TOOL_NOTE = ("\nKdyž voláš nástroj, který chvíli trvá (pošta, kalendář, web, agent, tabulka), "
+                 "řekni NEJDŘÍV jen jedno krátké slovo, třeba „Moment.“ nebo „Kouknu.“, a hned pak nástroj zavolej.")
+
+    def _instructions(self) -> str:
+        return self.system_prompt_fn() + self.TOOL_NOTE
+
     def _session(self) -> dict:
         return {
             "type": "realtime",
-            "instructions": self.system_prompt_fn(),
+            "instructions": self._instructions(),
             "output_modalities": ["audio"],
             "audio": {
                 "input": {"format": {"type": "audio/pcm", "rate": OUT_SR}, "turn_detection": None},
@@ -149,7 +155,7 @@ class RealtimeEngine:
 
     def _refresh_instructions(self) -> None:
         self._send({"type": "session.update",
-                    "session": {"type": "realtime", "instructions": self.system_prompt_fn()}})
+                    "session": {"type": "realtime", "instructions": self._instructions()}})
 
     # ---------------------------------------------------------- odpověď
     def _respond(self) -> str:
