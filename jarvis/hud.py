@@ -76,6 +76,9 @@ QPushButton {{ background: #0b1d2b; color: #8fd8f0; border: 1px solid #1f5470; b
                padding: 6px 12px; font-family: {MONO}; font-size: 12px; }}
 QPushButton:hover {{ background: #12324a; border-color: #3fd0e8; }}
 QPushButton[active="true"] {{ background: #0f5a72; color: white; border-color: #5fe8ff; }}
+QPushButton#gear {{ color: #5fe8ff; font-family: 'Segoe UI Symbol'; background: rgba(15, 60, 85, 120); border: 1px solid #3fd0e8;
+                   font-size: 22px; padding: 0px 10px; }}
+QPushButton#gear:hover {{ color: #d8f8ff; background: rgba(20, 95, 125, 170); border-color: #9fefff; }}
 QPushButton#stop {{ background: #4a220f; color: #ffd9c2; border-color: #ff7a3c; }}
 QPushButton#stop:disabled {{ background: #0a1620; color: #2c4656; border-color: #16303e; }}
 QPushButton#yes {{ background: #145a32; color: white; font-size: 15px; padding: 9px 24px; }}
@@ -498,8 +501,18 @@ class HUD(QWidget):
         self.mic_btn = QPushButton("●  MIKROFON ZAP")
         self.mic_btn.setToolTip("Vypne/zapne poslouchání (Ctrl+M)")
         self.mic_btn.clicked.connect(self.toggle_mic)
+        self.settings_btn = QPushButton("⚙︎")   # ︎ = textová (obarvitelná) podoba, ne emoji
+        self.settings_btn.setObjectName("gear")
+        self.settings_btn.setToolTip("Nastavení – jméno, město, Outlook, klíče, mikrofon")
+        from PySide6.QtWidgets import QGraphicsDropShadowEffect
+        glow = QGraphicsDropShadowEffect(self.settings_btn)      # tyrkysová záře jako reaktor
+        glow.setColor(QColor(95, 232, 255, 200))
+        glow.setBlurRadius(18)
+        glow.setOffset(0, 0)
+        self.settings_btn.setGraphicsEffect(glow)
+        self.settings_btn.clicked.connect(lambda: self.open_settings())
         btn_row.addStretch()
-        for b in (brief, self.mic_btn, self.stop_btn, self.compact_btn):
+        for b in (brief, self.mic_btn, self.stop_btn, self.compact_btn, self.settings_btn):
             btn_row.addWidget(b)
         btn_row.addStretch()
         esc = QShortcut(QKeySequence(Qt.Key_Escape), self)
@@ -1158,10 +1171,15 @@ class HUD(QWidget):
             b.style().unpolish(b)
             b.style().polish(b)
 
+    def open_settings(self, first_run: bool = False) -> bool:
+        """Okno Nastavení; True = uloženo (Jarvis se restartuje)."""
+        from .settings_dialog import SettingsDialog
+        return SettingsDialog(self, first_run).exec() == SettingsDialog.Accepted
+
     def toggle_compact(self):
         self.compact = not self.compact
         hide = [self.top_w, self.left_w, self.right_w, self.bottom_w, self.log, self.input,
-                self.send_btn, self.brief_btn, self.timing_lbl]
+                self.send_btn, self.brief_btn, self.timing_lbl, self.settings_btn]
         if self.compact:
             self._normal_geom = self.geometry()
             for w in hide:
@@ -1332,6 +1350,11 @@ def run_hud(cfg: dict, voice_loop) -> None:
             traceback.print_exc()
             events.emit("error", text=f"{type(e).__name__}: {e}")
 
-    threading.Thread(target=worker, daemon=True).start()
+    from . import settings_store
+    if settings_store.needs_setup():          # první spuštění bez klíčů → nejdřív Nastavení
+        QTimer.singleShot(300, lambda: win.open_settings(first_run=True)
+                          or threading.Thread(target=worker, daemon=True).start())
+    else:
+        threading.Thread(target=worker, daemon=True).start()
     app.exec()
     os._exit(0)

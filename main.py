@@ -143,6 +143,8 @@ def run_voice(cfg: dict) -> None:
                         vcfg.get("follow_up_seconds", 8), vcfg.get("silence_seconds", 0.9),
                         vcfg.get("mic_threshold"))
     listener.refine_stt = create_refine_stt(cfg)
+    if vcfg.get("collect_wakeword"):        # úryvky pro přetrénování detektoru "Jarvisi" (jen místně)
+        listener.collect_dir = str(Path(__file__).parent / "data" / "wakeword" / "auto")
     listener.follow_up_min_level = float(vcfg.get("follow_up_min_level", 2.2))
     listener.direct_level = float(vcfg.get("direct_level", 4.0))     # 0 = vždy chtít oslovení
 
@@ -493,6 +495,13 @@ def main() -> None:
         test_voice(cfg)
         return
     from jarvis import single
+    wait_pid = os.environ.pop("JARVIS_WAIT_PID", None)
+    if wait_pid:                          # restart z okna Nastavení – počkat, až starý Jarvis skončí
+        import psutil
+        try:
+            psutil.Process(int(wait_pid)).wait(timeout=15)
+        except (psutil.Error, ValueError):
+            pass
     if single.already_running():
         print(f"{YELLOW}Jarvis už běží v jiném okně. Zavři ho, nebo použij to okno.{RESET}")
         if sys.stdout is None:            # bez konzole – ukaž hlášku oknem
@@ -528,6 +537,13 @@ def main() -> None:
     vision.configure(cfg)
     from jarvis.tools import email_outlook
     email_outlook.CLIENT = (cfg.get("email") or {}).get("client", "new")
+    email_outlook.PROVIDER = (cfg.get("email") or {}).get("provider", "outlook")
+    if cfg.get("signature"):
+        os.environ["JARVIS_SIGNATURE"] = str(cfg["signature"])     # jméno odesílatele v Gmailu
+    if email_outlook.PROVIDER == "off":                          # pošta vypnutá → nástroje na e-maily pryč
+        for n in ("check_email", "read_email", "search_email", "delete_email", "unsubscribe_email",
+                  "save_contact", "find_open_email", "reply_email", "send_email", "draft_email"):
+            tools.TOOLS.pop(n, None)
     from jarvis.tools import credit
     credit.CFG = cfg
     from jarvis.tools import agent as agent_tool

@@ -83,12 +83,12 @@ echo.
 echo ============================================
 echo   Hotovo!
 echo ============================================
-echo Ted se otevre Poznamkovy blok se souborem .env.
-echo Za GEMINI_API_KEY= vloz svuj klic (viz NAVOD.txt), uloz (Ctrl+S) a zavri.
-echo Pak spust Jarvise zastupcem "Jarvis" na plose nebo souborem spustit.bat.
+echo Ted se spusti Jarvis a otevre se okno Nastaveni:
+echo vloz klic Gemini (viz NAVOD.txt), sve jmeno a mesto a klikni Ulozit.
+echo Priste Jarvise spustis zastupcem "Jarvis" na plose.
 echo.
 pause
-notepad ".env"
+call spustit.bat
 exit /b 0
 
 rem ---------- hledani Pythonu 3.12 ----------

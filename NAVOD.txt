@@ -6,7 +6,7 @@
 Jarvis je hlasový asistent: oslovíš ho „Jarvisi, …“ a on ti odpoví nahlas.
 Umí pustit hudbu z YouTube, zesílit/ztišit zvuk, otevřít aplikaci nebo web,
 říct počasí, nastavit připomínku, přečíst článek, podívat se na obrazovku,
-psát diktovaný text a (s klasickým Outlookem) číst a psát e-maily a kalendář.
+psát diktovaný text a číst a psát e-maily (Outlook nebo Gmail) a kalendář.
 
 
 -----------------------------------------------------
@@ -18,9 +18,8 @@ psát diktovaný text a (s klasickým Outlookem) číst a psát e-maily a kalend
 - Asi 5 GB volného místa (balíčky + model pro rozpoznávání řeči).
 - Grafika NVIDIA je VOLITELNÁ. S ní je rozpoznávání řeči rychlé a přesné.
   Bez ní Jarvis běží na procesoru – funguje, ale je pomalejší a hůř rozumí.
-- Pošta a kalendář fungují jen s KLASICKÝM Outlookem (desktopová aplikace
-  Microsoft Outlook). S webovým Outlookem ani s aplikací „Pošta“ to nejde.
-  Bez Outlooku zbytek Jarvise funguje normálně.
+- Pošta je VOLITELNÁ: Outlook (desktopová aplikace), Gmail, obojí, nebo vypnuto.
+  Kalendář funguje jen s klasickým Outlookem. Bez pošty zbytek Jarvise funguje normálně.
 
 
 -----------------------------------------------------
@@ -51,27 +50,27 @@ Volitelně OpenAI (placené, režimy „GPT“ a „GPT Live“):
        stiskni A (ano).
      - Pak se stahují balíčky – trvá to pár minut.
      - Když máš grafiku NVIDIA, zeptá se na knihovny CUDA – doporučuji A (ano).
-  3. Na konci se otevře Poznámkový blok se souborem .env.
-     Za  GEMINI_API_KEY=  vlož svůj klíč, takže řádek vypadá třeba takto:
-         GEMINI_API_KEY=AIzaSy...tvůj-klíč...
-     (bez mezer a bez uvozovek). Ulož (Ctrl+S) a zavři.
-     Máš-li OpenAI klíč, vlož ho stejně za  OPENAI_API_KEY=
-
-Soubor .env později najdeš ve složce Jarvise (otevřeš ho Poznámkovým blokem).
+  3. Na konci se Jarvis sám spustí.
 
 
 -----------------------------------------------------
-4) NASTAV SVÉ JMÉNO A MĚSTO
+4) NASTAVENÍ (otevře se samo při prvním spuštění)
 -----------------------------------------------------
-Ve složce Jarvise otevři soubor  config.yaml  Poznámkovým blokem
-(pravým tlačítkem → Otevřít v programu → Poznámkový blok) a uprav:
+Při prvním spuštění se objeví okno „Vítej!“. Vyplň:
 
-    user_name: příteli     ← jak tě má Jarvis oslovovat (5. pád: Petře, Jano…)
-    signature: ""          ← tvoje jméno pod e-maily, např.  signature: Petr
-    location: Praha        ← tvoje město pro počasí
+    Jak tě má oslovovat  – 5. pád: Petře, Jano…
+    Podpis pod e-maily   – tvoje jméno
+    Město pro počasí
+    Pošta                – Vypnuto / Outlook / Gmail / Outlook + Gmail
+    Klíč Google Gemini   – vlož klíč z bodu 2 (OpenAI je volitelné)
+    Mikrofon             – nech „Automaticky“
 
-Pozor: mezery na začátku řádků a dvojtečky nech, jak jsou. Ulož a zavři.
-Používáš nový Outlook místo klasického? Změň  client: classic  na  client: new
+a klikni „Uložit a restartovat“. Kdykoli později to změníš tlačítkem ⚙ v okně Jarvise.
+
+Gmail: potřebuješ „heslo aplikace“ (NE tvoje heslo ke Gmailu). Zapni si v Google
+účtu dvoufázové ověření a pak na https://myaccount.google.com/apppasswords
+vytvoř heslo (16 písmen). Jarvis ho při uložení hned vyzkouší.
+Heslo aplikace jde kdykoli na té stránce zrušit.
 
 
 -----------------------------------------------------
@@ -108,10 +107,9 @@ potvrdit sám – Jarvis je nemůže udělat bez tebe.
 6) KDYŽ NĚCO NEFUNGUJE
 -----------------------------------------------------
 - Spusť  spustit_s_konzoli.bat  – v černém okně uvidíš, kde je chyba.
-- „Chybí API klíč“ → klíč není v souboru .env (viz bod 3).
+- „Chybí API klíč“ → otevři ⚙ Nastavení a vlož klíč (viz bod 4).
 - Jarvis tě neslyší → zkontroluj ve Windows výchozí mikrofon
-  (Nastavení → Systém → Zvuk → Vstup). V config.yaml můžeš u  mic_threshold
-  zkusit menší číslo, např.  mic_threshold: 0.005
+  (Nastavení → Systém → Zvuk → Vstup) a v ⚙ zkus Mikrofon „Citlivější“.
 - Gemini hlásí limit → bezplatný tarif má denní limity; zkus to později
   nebo přepni na jiný režim.
 - Instalace selhala → zkontroluj internet a spusť instalovat.bat znovu.
@@ -120,7 +118,7 @@ potvrdit sám – Jarvis je nemůže udělat bez tebe.
 -----------------------------------------------------
 SOUKROMÍ
 -----------------------------------------------------
-Klíče jsou jen v souboru .env u tebe v počítači. Paměť a připomínky Jarvis
+Klíče (i heslo aplikace Gmailu) jsou jen v souboru .env u tebe v počítači. Paměť a připomínky Jarvis
 ukládá do složky data. Když budeš Jarvise posílat dál, soubor .env a složku
 data NIKOMU neposílej – rozbal raději původní ZIP.
 Hlas a texty jdou ke zpracování do Googlu (Gemini), případně OpenAI.

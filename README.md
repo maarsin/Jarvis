@@ -7,10 +7,10 @@ Oslovíte ho **„Jarvisi, …“** a on česky odpoví hlasem. Postaveno krok p
 - **Poslouchá na slovo** – rozpoznávání řeči běží v počítači (faster-whisper), odpovídá hlasem.
 - **Hudba** z YouTube na povel, **hlasitost**, **okna a aplikace**.
 - **Počasí**, kurz eura, **ranní briefing**, **připomínky**.
-- **Pošta a kalendář** (klasický Outlook) – čtení, hledání, odpovědi; odeslání vždy potvrzuje uživatel.
+- **Pošta** (Outlook, Gmail, obojí, nebo vypnuto) a **kalendář** (klasický Outlook) – čtení, hledání, odpovědi; odeslání i mazání vždy potvrzuje uživatel.
 - **Tabulky** – „připiš 50 do sloupce Výdaje“.
 - **Vidí obrazovku**, čte články, diktování textu.
-- **Okno HUD** s reaktorem, přepisem a widgety.
+- **Okno HUD** s reaktorem, přepisem a widgety; **⚙ Nastavení** bez editace souborů.
 - Režimy **Gemini / Gemini Live** (zdarma s limity) a **GPT / GPT Live / GPT Live+** (placené OpenAI; Live+ = plný model s nejlidštějším hlasem).
 
 Nebezpečné akce (odeslání e-mailu, mazání, zavírání aplikací) musí vždy potvrdit uživatel sám – AI je nemůže provést bez něj.
@@ -19,8 +19,8 @@ Nebezpečné akce (odeslání e-mailu, mazání, zavírání aplikací) musí v�
 
 1. Stáhněte projekt: zelené tlačítko **Code → Download ZIP** a rozbalte ho.
 2. Spusťte **`instalovat.bat`** (nainstaluje Python 3.12, je-li potřeba, a všechny balíčky).
-3. Do souboru `.env` vložte zdarma klíč Gemini z [aistudio.google.com](https://aistudio.google.com).
-4. Spusťte **`spustit.bat`** (nebo zástupce „Jarvis“ na ploše).
+3. Jarvis se spustí a otevře okno **Nastavení** – vložte zdarma klíč Gemini z [aistudio.google.com](https://aistudio.google.com), jméno a město.
+4. Příště spouštějte zástupcem „Jarvis“ na ploše (nebo **`spustit.bat`**).
 
 Podrobný návod pro začátečníky je v [NAVOD.txt](NAVOD.txt).
 
@@ -30,7 +30,7 @@ Podrobný návod pro začátečníky je v [NAVOD.txt](NAVOD.txt).
 
 ```
 main.py            spouštěcí bod
-config.yaml        nastavení (jméno, město, režimy, hlasy)
+config.yaml        nastavení (jméno, město, pošta, režimy, hlasy) – základ jde měnit v okně ⚙
 jarvis/brains/     napojení na AI (Gemini, OpenAI, Ollama, Claude)
 jarvis/voice/      rozpoznávání řeči a hlas
 jarvis/tools/      nástroje (pošta, hudba, okna, počasí…) – nový nástroj = funkce s @tool

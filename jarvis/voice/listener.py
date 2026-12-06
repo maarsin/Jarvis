@@ -68,6 +68,30 @@ class Listener:
         self.follow_up_min_level = 2.2            # bez oslovení jen řeč aspoň takhle nad prahem
         self.direct_level = 4.0                   # tak hlasitá věta = povel i bez oslovení (0 = vypnuto)
         self.timings: dict[str, float] = {}       # měření pro záznam
+        self.collect_dir: str | None = None       # sběr úryvků pro trénink detektoru "Jarvisi" (main.py)
+        self.last_refined: str | None = None      # text z přesného přepisu (jen když opravdu proběhl)
+
+    COLLECT_MAX = {"pos": 1500, "neg": 3000}
+
+    def collect(self, audio, label: str, text: str) -> None:
+        """Uloží úryvek do data/wakeword/auto/<pos|neg>/ – jen místně, pro přetrénování detektoru."""
+        if not self.collect_dir or audio is None or len(audio) < SR * 0.3:
+            return
+        try:
+            import json
+            import os
+            import soundfile as sf
+            d = os.path.join(self.collect_dir, label)
+            os.makedirs(d, exist_ok=True)
+            if len(os.listdir(d)) >= self.COLLECT_MAX[label]:
+                return
+            name = time.strftime("%Y%m%d_%H%M%S") + f"_{int(time.time() * 1000) % 1000:03d}.wav"
+            sf.write(os.path.join(d, name), np.asarray(audio, dtype=np.float32)[: SR * 6], SR)
+            with open(os.path.join(self.collect_dir, "index.jsonl"), "a", encoding="utf-8") as f:
+                f.write(json.dumps({"file": f"{label}/{name}", "text": text,
+                                    "level": round(self.last_level, 1)}, ensure_ascii=False) + "\n")
+        except Exception as e:  # noqa: BLE001 – sběr nesmí nikdy shodit poslech
+            print(f"\033[90m  (sběr úryvku selhal: {type(e).__name__})\033[0m")
 
     # ---------- nízká úroveň: zachycení jedné promluvy ----------
     NOISE_RATIO = 2.5
@@ -196,10 +220,15 @@ class Listener:
             print(f"\033[90m  (krátký útržek bez oslovení, ignoruji: {text})\033[0m")
             return None
         rest = self.split_wake(text)
+        collected = False
         if (rest is None and self.refine_stt and len(audio) <= SR * 3.5
                 and len(text.split()) <= 4):
             # krátká hlasitá věta přímo do mikrofonu – lokální Whisper "Jarvisi" často zkomolí
+            self.last_refined = None
             better = self.refine(audio, text, force=True)
+            if self.last_refined is not None:      # přesný přepis rozhodl → spolehlivý štítek pro sběr
+                self.collect(audio, "pos" if self._has_wake(self.last_refined) else "neg", self.last_refined)
+                collected = True
             if better and better != text:
                 print(f"\033[90m  (přesný přepis krátké věty: {text} → {better})\033[0m")
                 text = better
@@ -209,6 +238,9 @@ class Listener:
             words = text.split()
             if len(words) <= 3 and any(self.is_wake_word(normalize(w)) for w in words):
                 rest = ""
+        if rest is not None and not collected:
+            self.collect(audio, "pos", text)
+            collected = True
         if (rest is None and self.direct_level and self.last_level >= self.direct_level
                 and len(normalize(text).split()) >= 2 and looks_czech(text)):
             # hlasitě přímo do headsetu = uživatel mluví na Jarvise (TV a lidé v místnosti mají 1–2×)
@@ -222,6 +254,8 @@ class Listener:
                       f"{better})\033[0m")
                 return self.split_wake(better) or better
         if rest is None:
+            if not collected and len(text.split()) >= 5 and looks_czech(text):
+                self.collect(audio, "neg", text)     # dlouhá cizí věta (TV, hovor) = jistě bez oslovení
             print(f"\033[90m  (bez oslovení, ignoruji: {text} [hlasitost {self.last_level:.1f}×])\033[0m")
             return None                          # mluvil někdo jiný / ne na Jarvise
         if rest:
@@ -265,10 +299,15 @@ class Listener:
             if better and not looks_czech(better):
                 print(f"\033[90m  (přesný přepis nevypadá česky: {better!r} – beru lokální)\033[0m")
                 return local_text
+            if better:
+                self.last_refined = better
             return better or local_text
         except Exception as e:  # noqa: BLE001 – bez internetu zůstane lokální přepis
             print(f"\033[90m  (přesný přepis selhal: {type(e).__name__}, používám lokální)\033[0m")
             return local_text
+
+    def _has_wake(self, text: str) -> bool:
+        return self.split_wake(text) is not None or any(self.is_wake_word(w) for w in normalize(text).split())
 
     def split_wake(self, text: str) -> str | None:
         """Začíná-li věta oslovením (příp. po pozdravu), vrátí text za ním (může být ""). Jinak None."""

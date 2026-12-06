@@ -12,6 +12,7 @@ assistant_name: Jarvis
 user_name: příteli          # ZMĚŇ: jak tě Jarvis oslovuje (v 5. pádě, např. Petře, Jano)
 signature: ""               # ZMĚŇ: tvoje jméno – podpis pod e-maily (např. Petr)
 email:
+  provider: outlook         # off = pošta vypnutá | outlook | gmail | both (Outlook + Gmail) – nastavíš v okně ⚙
   client: classic           # classic = klasický Outlook | new = nový Outlook (psaní/odesílání)
                             # (čtení pošty jde vždy přes klasický Outlook na pozadí)
 location: Praha              # ZMĚŇ: tvoje město pro počasí a ranní briefing
