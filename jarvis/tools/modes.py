@@ -4,7 +4,8 @@ from __future__ import annotations
 from . import tool
 
 
-@tool("Přepne režim (mozek) Jarvise: 'gpt', 'gpt-live', 'gemini', 'gemini-live'. Hlas se přepne s ním. "
+@tool("Přepne režim (mozek) Jarvise: 'gpt', 'gpt-live', 'gpt-live-plus' (GPT Live plus – plný model, "
+      "nejlidštější hlas), 'gemini', 'gemini-live'. Hlas se přepne s ním. "
       "Bez parametru vypíše dostupné režimy a ten aktuální.",
       {"profile": {"type": "string", "description": "název režimu bez diakritiky", "optional": True}})
 def switch_mode(profile: str | None = None) -> dict | str:
@@ -19,7 +20,9 @@ def switch_mode(profile: str | None = None) -> dict | str:
     from ..voice.listener import normalize
     key = normalize(profile).replace(" ", "-")          # "Gemini Live" -> "gemini-live"
     key = {"dzipiti": "gpt", "realtime": "gpt-live", "gpt-realtime": "gpt-live", "dzemini": "gemini",
-           "dzemini-live": "gemini-live", "dzipiti-live": "gpt-live"}.get(key, key)
+           "dzemini-live": "gemini-live", "dzipiti-live": "gpt-live",
+           "gpt-live+": "gpt-live-plus", "dzipiti-live-plus": "gpt-live-plus",
+           "gpt-live-plas": "gpt-live-plus"}.get(key, key)
     return "Přepnuto na režim " + apply_profile(brain, cfg, key)
 
 

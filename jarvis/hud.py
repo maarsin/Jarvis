@@ -1130,6 +1130,7 @@ class HUD(QWidget):
     MODE_INFO = {
         "gpt": "obyčejný mozek OpenAI",
         "gpt-live": "GPT Realtime, rychlý a dražší",
+        "gpt-live-plus": "plný GPT Realtime – nejlidštější hlas, nejdražší",
         "gemini": "obyčejný mozek Google, zdarma s limity",
         "gemini-live": "rychlý, zdarma s limity",
     }

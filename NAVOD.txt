@@ -98,6 +98,7 @@ Režimy přepneš tlačítky v okně nebo hlasem („Jarvisi, přepni na Gemini 
   Gemini       – zdarma, výchozí
   Gemini Live  – zdarma, rychlejší „živý“ rozhovor
   GPT, GPT Live – jen s OpenAI klíčem (placené)
+  GPT Live+    – plný model, nejlidštější hlas, ale několikanásobně dražší
 
 Nebezpečné věci (odeslání e-mailu, mazání, zavírání aplikací) musíš vždy
 potvrdit sám – Jarvis je nemůže udělat bez tebe.

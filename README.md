@@ -11,7 +11,7 @@ Oslovíte ho **„Jarvisi, …“** a on česky odpoví hlasem. Postaveno krok p
 - **Tabulky** – „připiš 50 do sloupce Výdaje“.
 - **Vidí obrazovku**, čte články, diktování textu.
 - **Okno HUD** s reaktorem, přepisem a widgety.
-- Režimy **Gemini / Gemini Live** (zdarma s limity) a **GPT / GPT Live** (placené OpenAI).
+- Režimy **Gemini / Gemini Live** (zdarma s limity) a **GPT / GPT Live / GPT Live+** (placené OpenAI; Live+ = plný model s nejlidštějším hlasem).
 
 Nebezpečné akce (odeslání e-mailu, mazání, zavírání aplikací) musí vždy potvrdit uživatel sám – AI je nemůže provést bez něj.
 

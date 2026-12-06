@@ -36,7 +36,9 @@ class RealtimeEngine:
         if name != "openai":
             raise SystemExit("Realtime zatím umí jen provider 'openai'.")
         self.key = api_key(s)
-        self.model = s.get("model", "gpt-realtime-mini")
+        from .brains import CURRENT, profiles
+        prof = profiles(cfg).get(CURRENT.get("profile") or "") or {}
+        self.model = prof.get("model") or s.get("model", "gpt-realtime-mini")   # GPT Live+ = plný model
         self.cfg = cfg
         self.voice = s.get("voice", "cedar")
         self.system_prompt_fn = system_prompt_fn     # vrací aktuální instrukce (čas, paměť…)

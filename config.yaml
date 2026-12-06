@@ -84,6 +84,7 @@ brain:
   profiles:
     gpt:         {label: "GPT", family: openai, provider: openai, model: gpt-5-mini, reasoning_effort: low}
     gpt-live:    {label: "GPT Live", family: openai, engine: realtime}       # GPT Realtime – rychlý, dražší
+    gpt-live-plus: {label: "GPT Live+", family: openai, engine: realtime, model: gpt-realtime-2}  # plný model – víc emocí a intonace, několikanásobně dražší
     gemini:      {label: "Gemini", family: gemini, provider: gemini, model: gemini-flash-lite-latest}  # zdarma (limity)
     gemini-live: {label: "Gemini Live", family: gemini, engine: gemini_live}  # rychlý, zdarma (limity)
   default_profile: gemini

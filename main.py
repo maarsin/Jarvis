@@ -261,14 +261,16 @@ def run_voice(cfg: dict) -> None:
     def realtime():
         from jarvis.brains import CURRENT
         kind = CURRENT.get("engine", "realtime")
-        if kind not in rt_holder:
+        # GPT Live a GPT Live+ mají každý vlastní spojení (jiný model)
+        slot = kind if kind == "gemini_live" else f"realtime:{CURRENT.get('profile') or ''}"
+        if slot not in rt_holder:
             if kind == "gemini_live":
                 from jarvis.gemini_live import GeminiLiveEngine as Engine
             else:
                 from jarvis.realtime import RealtimeEngine as Engine
-            rt_holder[kind] = Engine(cfg, lambda: brain._system()["content"], confirm_voice, log_tool, hotkey)
-        rt_holder["engine"] = rt_holder[kind]
-        return rt_holder[kind]
+            rt_holder[slot] = Engine(cfg, lambda: brain._system()["content"], confirm_voice, log_tool, hotkey)
+        rt_holder["engine"] = rt_holder[slot]
+        return rt_holder[slot]
 
     def in_realtime_mode() -> bool:
         from jarvis.brains import CURRENT
