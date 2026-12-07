@@ -315,7 +315,9 @@ def run_voice(cfg: dict) -> None:
 
     def ask_realtime(text: str, audio) -> bool:
         """Odpověď přes GPT Realtime (mluví sám). False = selhalo, použij běžný mozek."""
+        from jarvis.memory import MEMORY
         t = time.time()
+        mem_before = len(MEMORY.items)
         events.emit("state", value="thinking")
         try:
             rt = realtime()
@@ -324,6 +326,13 @@ def run_voice(cfg: dict) -> None:
             print(f"{YELLOW}[realtime] {type(e).__name__}: {e} – odpovím běžným režimem{RESET}")
             events.emit("tool", name=f"realtime selhal ({type(e).__name__})", status="↩")
             return False
+        # pojistka: hlasový model občas řekne „zapamatuju“, ale nástroj remember nezavolá
+        if text and re.search(r"\bzapamatuj", text, re.I) and len(MEMORY.items) == mem_before:
+            fact = re.sub(r"[,.]?\s*\bzapamatuj(te)?\s+si(\s+to)?\b[,.:]?", "", text, flags=re.I).strip(" ,.")
+            if len(fact) > 5:
+                item = MEMORY.add(f"Uživatel řekl: {fact}")
+                print(f"{GREY}  (pojistka paměti: uloženo [{item['id']}] {item['text']}){RESET}")
+                events.emit("tool", name="remember (pojistka)", status="done")
         rt = rt_holder["engine"]
         label = "Gemini Live" if type(rt).__name__ == "GeminiLiveEngine" else "Realtime"
         lt = listener.timings
@@ -380,6 +389,8 @@ def run_voice(cfg: dict) -> None:
     def briefing_and_music() -> None:
         """Ranní briefing a po něm náhodná písnička (soundtracky, devadesátky, moderní)."""
         ask_and_say(briefing.request(user_name))
+        if not cfg.get("briefing_music", True):        # config.yaml: briefing_music: false = bez písničky
+            return
         try:
             from jarvis.tools.music import play_music
             song = play_music(nahodne=True)

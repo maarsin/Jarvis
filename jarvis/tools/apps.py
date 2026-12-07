@@ -24,6 +24,14 @@ ALIASES = {
     "chrome": "chrome", "google chrome": "chrome",
 }
 
+# Lidové/staré názvy → jak se aplikace jmenuje ve Startu
+NAME_SYNONYMS = {
+    "můj telefon": "Propojení s telefonem", "muj telefon": "Propojení s telefonem",
+    "your phone": "Propojení s telefonem", "phone link": "Propojení s telefonem",
+    "propojení s telefonem": "Propojení s telefonem", "připojení s telefonem": "Propojení s telefonem",
+    "telefon": "Propojení s telefonem",
+}
+
 # Bezpečnost: příkazové řádky Jarvis neotevírá (pokyn schovaný v e-mailu/na webu by je mohl zneužít).
 SHELL_WORDS = ("powershell", "pwsh", "cmd", "příkazový řádek", "prikazovy radek", "command prompt",
                "terminál", "terminal", "wsl", "bash", "ubuntu", "git bash")
@@ -81,7 +89,7 @@ def open_app(name: str) -> str:
         os.startfile(target)
         shown = name
     else:
-        app = _find_app(name)
+        app = _find_app(NAME_SYNONYMS.get(name.lower().strip(), name))
         if not app:
             raise LookupError(f"Aplikaci '{name}' jsem v nabídce Start nenašel.")
         if _is_shell(app["Name"]) or _is_shell(app["AppID"].split("\\")[-1]):
