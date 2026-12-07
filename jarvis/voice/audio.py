@@ -10,6 +10,9 @@ import numpy as np
 import sounddevice as sd
 
 SR = 16000  # Whisper chce 16 kHz mono
+WAKE_IDLE = 15.0   # po kolika sekundách ticha sluchátka „usnou“ (Corsair HS65)
+WAKE_LEAD = 0.6    # kolik ticha pustit před řečí, aby se stihla probudit
+_last_end = 0.0    # kdy naposledy dohrál zvuk
 
 
 def record_while_held(hotkey: str, min_seconds: float = 0.3) -> np.ndarray | None:
@@ -57,6 +60,8 @@ def beep(freq: float = 880, seconds: float = 0.12, volume: float = 0.25) -> None
     sig = np.concatenate([lead, tone * fade, np.zeros(int(sr * 0.05))])
     sd.play((sig * 32767).astype(np.int16), sr)   # int16 jako řeč – float32 krátký zvuk sluchátka nehrála
     sd.wait()
+    global _last_end
+    _last_end = time.time()
 
 
 def chime(volume: float = 0.35) -> None:
@@ -74,6 +79,8 @@ def chime(volume: float = 0.35) -> None:
     out = np.concatenate([lead, sig * volume, np.zeros(int(sr * 0.05))])
     sd.play((np.clip(out, -1, 1) * 32767).astype(np.int16), sr)
     sd.wait()
+    global _last_end
+    _last_end = time.time()
 
 
 def play(samples: np.ndarray, sr: int, interrupt_hotkey: str | None = None) -> bool:
@@ -84,15 +91,19 @@ def play(samples: np.ndarray, sr: int, interrupt_hotkey: str | None = None) -> b
         return True
     if events.stop_speaking.is_set():
         return False
+    global _last_end
     flat = samples.reshape(-1)
+    if time.time() - _last_end > WAKE_IDLE:            # sluchátka po pauze usnou a spolknou začátek věty
+        flat = np.concatenate([np.zeros(int(sr * WAKE_LEAD), dtype=flat.dtype), flat])
     scale = 32768.0 if flat.dtype == np.int16 else 1.0
     win = int(sr * 0.05)
-    sd.play(samples, sr)
+    sd.play(flat, sr)
     t0 = time.time()
     time.sleep(0.05)
     while sd.get_stream().active:
         if (interrupt_hotkey and keyboard.is_pressed(interrupt_hotkey)) or events.stop_speaking.is_set():
             sd.stop()
+            _last_end = time.time()
             return False
         pos = int((time.time() - t0) * sr)                     # hlasitost právě hraného místa → ekvalizér
         chunk = flat[pos:pos + win].astype(np.float32) / scale
@@ -100,4 +111,5 @@ def play(samples: np.ndarray, sr: int, interrupt_hotkey: str | None = None) -> b
             events.emit("out_level", value=min(1.0, float(np.sqrt(np.mean(chunk ** 2))) * 5))
         time.sleep(0.04)
     events.emit("out_level", value=0.0)
+    _last_end = time.time()
     return True
