@@ -136,7 +136,19 @@ def run_voice(cfg: dict) -> None:
     hotkey = vcfg.get("hotkey", "right ctrl")
     input_mode = vcfg.get("input", "wake_word")
     name = cfg["assistant_name"]
+    from jarvis.config import ENV_WARNINGS
+    for w in ENV_WARNINGS:                              # špatné řádky v .env – česky i v HUD
+        events.emit("jarvis", text=f"⚠ {w}")
     print(f"{GREY}Načítám rozpoznávání řeči a hlas…{RESET}")
+    scfg = cfg.get("stt") or {}
+    if scfg.get("provider") == "whisper_local":         # první spuštění: model řeči se teprve stahuje
+        wmodel = str(((scfg.get("providers") or {}).get("whisper_local") or {}).get("model", ""))
+        wdir = Path(__file__).parent / "models" / "whisper"
+        if wmodel and not any(p.name.endswith("-" + wmodel) for p in wdir.glob("models--*")):
+            msg = ("Poprvé stahuji model pro rozpoznávání řeči (asi 3 GB). Podle rychlosti internetu "
+                   "to trvá 5 až 30 minut – nech mě běžet, příště už naběhnu rychle.")
+            print(f"{YELLOW}{msg}{RESET}")
+            events.emit("jarvis", text=msg)
     stt = create_stt(cfg)
     tts = create_tts(cfg)
     listener = Listener(stt, input_mode, hotkey, vcfg.get("wake_words"),
