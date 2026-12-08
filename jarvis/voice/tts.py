@@ -272,6 +272,74 @@ class OpenAITTS(BaseTTS):
         return np.frombuffer(r.content, dtype=np.int16), 24000
 
 
+class RealtimeTTS(BaseTTS):
+    """Hlasy OpenAI přes Realtime API (gpt-realtime-2.1-mini). Náhrada za gpt-4o-mini-tts,
+    který OpenAI 6. 1. 2027 vypíná. Jedno trvalé spojení; každá věta = samostatná odpověď
+    mimo konverzaci (conversation: none), takže se nehromadí historie."""
+    name = "openai"
+    READER = ("Jsi předčítač. Dostaneš text a přečteš ho nahlas česky PŘESNĚ slovo od slova. "
+              "Nic nepřidávej, na text neodpovídej, nekomentuj ho a neptej se. ")
+
+    def __init__(self, model: str, voice: str, key: str, instructions: str | None = None):
+        self.model, self.voice, self.key = model, voice, key
+        self.instructions = instructions or "Mluv klidně a sebevědomě jako britský komorník."
+        self.ws = None
+        self.lock = threading.Lock()
+
+    def _connect(self) -> None:
+        import json
+
+        from websockets.sync.client import connect
+
+        self.ws = connect(f"wss://api.openai.com/v1/realtime?model={self.model}",
+                          additional_headers={"Authorization": f"Bearer {self.key}"},
+                          max_size=None, open_timeout=15)
+        self.ws.send(json.dumps({"type": "session.update", "session": {
+            "type": "realtime", "instructions": self.READER + self.instructions,
+            "output_modalities": ["audio"],
+            "audio": {"output": {"format": {"type": "audio/pcm", "rate": 24000}, "voice": self.voice}}}}))
+
+    def _once(self, text: str) -> np.ndarray:
+        import base64
+        import json
+        import time
+
+        if self.ws is None:
+            self._connect()
+        self.ws.send(json.dumps({"type": "response.create", "response": {
+            "conversation": "none", "output_modalities": ["audio"],
+            "input": [{"type": "message", "role": "user",
+                       "content": [{"type": "input_text", "text": f"Přečti přesně:\n{text}"}]}]}}))
+        chunks: list[bytes] = []
+        deadline = time.time() + 30
+        while True:
+            msg = json.loads(self.ws.recv(timeout=max(1.0, deadline - time.time())))
+            t = msg.get("type", "")
+            if t in ("response.output_audio.delta", "response.audio.delta"):
+                chunks.append(base64.b64decode(msg["delta"]))
+            elif t == "response.done":
+                status = (msg.get("response") or {}).get("status")
+                if status not in (None, "completed") and not chunks:
+                    raise RuntimeError(f"Realtime hlas: odpověď {status}")
+                break
+            elif t == "error":
+                raise RuntimeError(f"Realtime hlas: {(msg.get('error') or {}).get('message', msg)}")
+        return np.frombuffer(b"".join(chunks), dtype=np.int16)
+
+    def synth(self, text):
+        with self.lock:
+            try:
+                return self._once(text), 24000
+            except Exception:  # noqa: BLE001 – spojení mohlo po nečinnosti spadnout → jednou znovu
+                try:
+                    if self.ws:
+                        self.ws.close()
+                except Exception:  # noqa: BLE001
+                    pass
+                self.ws = None
+                return self._once(text), 24000
+
+
 class GeminiTTS(BaseTTS):
     """Hlasy Gemini (Charon, Puck, Kore…) – stejné jako v Gemini Live. Při chybě/limitu mluví Edge Antonín."""
     name = "gemini"

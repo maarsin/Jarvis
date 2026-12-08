@@ -38,7 +38,7 @@ class RealtimeEngine:
         self.key = api_key(s)
         from .brains import CURRENT, profiles
         prof = profiles(cfg).get(CURRENT.get("profile") or "") or {}
-        self.model = prof.get("model") or s.get("model", "gpt-realtime-mini")   # GPT Live+ = plný model
+        self.model = prof.get("model") or s.get("model", "gpt-realtime-2.1-mini")   # GPT Live+ = plný model
         self.cfg = cfg
         self.voice = s.get("voice", "cedar")
         self.system_prompt_fn = system_prompt_fn     # vrací aktuální instrukce (čas, paměť…)

@@ -184,7 +184,7 @@ tts:
     edge:
       voice: cs-CZ-AntoninNeural
     openai:
-      model: gpt-4o-mini-tts
+      model: gpt-realtime-2.1-mini   # přes Realtime API (gpt-4o-mini-tts OpenAI 6. 1. 2027 vypíná)
       voice: cedar
       api_key_env: OPENAI_API_KEY
     gemini:                 # při výpadku/limitu spadne na zdarma hlas Edge Antonín
@@ -200,7 +200,7 @@ realtime:
   provider: openai          # pro režim GPT Live
   providers:
     openai:
-      model: gpt-realtime-mini   # levnější; plný (dražší, chytřejší) = gpt-realtime
+      model: gpt-realtime-2.1-mini   # levnější; plný (dražší, chytřejší) = gpt-realtime
       voice: cedar
       api_key_env: OPENAI_API_KEY
     gemini:                      # pro režim Gemini Live

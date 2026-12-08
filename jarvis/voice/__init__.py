@@ -42,8 +42,9 @@ def _build_tts(name: str, s: dict):
     if name == "windows":
         return tts.WindowsTTS()
     if name == "openai":
-        return tts.OpenAITTS(s.get("model", "gpt-4o-mini-tts"), s.get("voice", "onyx"), api_key(s),
-                             s.get("instructions"))
+        model = s.get("model", "gpt-realtime-2.1-mini")
+        cls = tts.RealtimeTTS if model.startswith("gpt-realtime") else tts.OpenAITTS  # gpt-4o-mini-tts končí 6. 1. 2027
+        return cls(model, s.get("voice", "cedar"), api_key(s), s.get("instructions"))
     if name == "gemini":
         return tts.GeminiTTS(s.get("model", "gemini-3.8-flash-lite-tts"), s.get("voice", "Charon"), api_key(s))
     if name == "elevenlabs":
