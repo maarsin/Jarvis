@@ -62,6 +62,12 @@ def describe_action(name: str, args: dict) -> str:
     if name == "send_email":
         return (f"E-mail pro {args.get('to')}, předmět {args.get('subject')}. Text zní: "
                 f"{args.get('text', '')} … Konec textu. Mám ho odeslat?")
+    if name == "ha_control":
+        import re as _re
+        co = _re.sub(r"\s*\[[^\]]*\]", "", args.get("zarizeni", "")) or args.get("nazev", "")
+        akce = {"otevrit": "otevřít", "zavrit": "zavřít", "odemknout": "odemknout", "zamknout": "zamknout",
+                "prepnout": "přepnout"}.get(args.get("akce"), args.get("akce"))
+        return f"Opravdu mám {akce}: {co}?"
     return f"Opravdu mám provést akci {name}?"
 
 
@@ -566,6 +572,10 @@ def main() -> None:
     if email_outlook.PROVIDER == "off":                          # pošta vypnutá → nástroje na e-maily pryč
         for n in ("check_email", "read_email", "search_email", "delete_email", "unsubscribe_email",
                   "save_contact", "find_open_email", "reply_email", "send_email", "draft_email"):
+            tools.TOOLS.pop(n, None)
+    from jarvis.tools import home_assistant
+    if not home_assistant.configured():                          # bez adresy a tokenu HA nástroje nenabízet
+        for n in ("ha_list", "ha_control"):
             tools.TOOLS.pop(n, None)
     from jarvis.tools import credit
     credit.CFG = cfg

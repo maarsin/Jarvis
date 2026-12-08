@@ -113,6 +113,21 @@ class SettingsDialog(QDialog):
             row.addWidget(h)
             form.addRow(label + ":", row)
 
+        self.ha_url = QLineEdit(cur["ha_url"])
+        self.ha_url.setPlaceholderText("nepovinné, např. http://homeassistant.local:8123")
+        form.addRow("Home Assistant:", self.ha_url)
+        self.ha_token = QLineEdit()
+        self.ha_token.setEchoMode(QLineEdit.Password)
+        self.ha_token.setPlaceholderText("uložený – nech prázdné, ať zůstane" if cur["has_ha_token"]
+                                         else "dlouhodobý přístupový token")
+        ha_box = QVBoxLayout()
+        ha_box.setSpacing(2)
+        ha_box.addWidget(self.ha_token)
+        ha_hint = QLabel("v Home Assistantu: Profil → Zabezpečení → Dlouhodobé přístupové tokeny")
+        ha_hint.setObjectName("hint")
+        ha_box.addWidget(ha_hint)
+        form.addRow("Token HA:", ha_box)
+
         self.mic = QComboBox()
         for text, val in MIC_CHOICES:
             self.mic.addItem(text, val)
@@ -169,6 +184,31 @@ class SettingsDialog(QDialog):
             keys["GMAIL_ADDRESS"] = addr
             if pw:
                 keys["GMAIL_APP_PASSWORD"] = pw
+        ha_url = self.ha_url.text().strip().rstrip("/")
+        ha_token = self.ha_token.text().strip()
+        if ha_url or ha_token:
+            if ha_url and not ha_url.startswith(("http://", "https://")):
+                ha_url = "http://" + ha_url
+            if not ha_url:
+                QMessageBox.warning(self, "Jarvis", "Vyplň adresu Home Assistantu.")
+                return
+            if not ha_token and not cur["has_ha_token"]:
+                QMessageBox.warning(self, "Jarvis", "Vyplň token Home Assistantu.")
+                return
+            if ha_token or ha_url != cur["ha_url"]:                     # nové údaje → nejdřív ověřit
+                from .tools import home_assistant
+                QApplication.setOverrideCursor(Qt.WaitCursor)
+                try:
+                    home_assistant.test_connection(
+                        ha_url, ha_token or settings_store.read_env().get("HA_TOKEN", ""))
+                except Exception as e:  # noqa: BLE001
+                    QApplication.restoreOverrideCursor()
+                    QMessageBox.critical(self, "Jarvis", f"K Home Assistantu se nepodařilo připojit:\n{e}")
+                    return
+                QApplication.restoreOverrideCursor()
+            keys["HA_URL"] = ha_url
+            if ha_token:
+                keys["HA_TOKEN"] = ha_token
         try:
             settings_store.save({"user_name": self.user_name.text(), "signature": self.signature.text(),
                                  "location": self.location.text(), "client": self.client.currentData(),

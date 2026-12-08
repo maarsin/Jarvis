@@ -8,12 +8,13 @@ Oslovíte ho **„Jarvisi, …“** a on česky odpoví hlasem. Postaveno krok p
 - **Hudba** z YouTube na povel, **hlasitost**, **okna a aplikace**.
 - **Počasí**, kurz eura, **ranní briefing**, **připomínky**.
 - **Pošta** (Outlook, Gmail, obojí, nebo vypnuto) a **kalendář** (klasický Outlook) – čtení, hledání, odpovědi; odeslání i mazání vždy potvrzuje uživatel.
+- **Chytrá domácnost přes Home Assistant** (volitelné) – „zhasni v ložnici“, „nastav topení na 22“, „jaká je teplota v obýváku“; zámky a garáž vždy potvrzuje uživatel.
 - **Tabulky** – „připiš 50 do sloupce Výdaje“.
 - **Vidí obrazovku**, čte články, diktování textu.
 - **Okno HUD** s reaktorem, přepisem a widgety; **⚙ Nastavení** bez editace souborů.
 - Režimy **Gemini / Gemini Live** (zdarma s limity) a **GPT / GPT Live / GPT Live+** (placené OpenAI; Live+ = plný model s nejlidštějším hlasem).
 
-Nebezpečné akce (odeslání e-mailu, mazání, zavírání aplikací) musí vždy potvrdit uživatel sám – AI je nemůže provést bez něj.
+Nebezpečné akce (odeslání e-mailu, mazání, zavírání aplikací, odemčení zámku) musí vždy potvrdit uživatel sám – AI je nemůže provést bez něj.
 
 ## Instalace
 

@@ -69,6 +69,8 @@ def current() -> dict:
         "provider": (cfg.get("email") or {}).get("provider", "outlook"),
         "gmail_address": env.get("GMAIL_ADDRESS") or "",
         "has_gmail_password": bool(env.get("GMAIL_APP_PASSWORD")),
+        "ha_url": env.get("HA_URL") or "",
+        "has_ha_token": bool(env.get("HA_TOKEN")),
         "mic_threshold": (cfg.get("voice") or {}).get("mic_threshold"),
         "has_key": {k: bool(env.get(k) or os.getenv(k)) for k in KEYS},
     }

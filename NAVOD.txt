@@ -63,6 +63,7 @@ Při prvním spuštění se objeví okno „Vítej!“. Vyplň:
     Město pro počasí
     Pošta                – Vypnuto / Outlook / Gmail / Outlook + Gmail
     Klíč Google Gemini   – vlož klíč z bodu 2 (OpenAI je volitelné)
+    Home Assistant       – nepovinné, jen když ho máš doma (viz níže)
     Mikrofon             – nech „Automaticky“
 
 a klikni „Uložit a restartovat“. Kdykoli později to změníš tlačítkem ⚙ v okně Jarvise.
@@ -71,6 +72,13 @@ Gmail: potřebuješ „heslo aplikace“ (NE tvoje heslo ke Gmailu). Zapni si v 
 účtu dvoufázové ověření a pak na https://myaccount.google.com/apppasswords
 vytvoř heslo (16 písmen). Jarvis ho při uložení hned vyzkouší.
 Heslo aplikace jde kdykoli na té stránce zrušit.
+
+Home Assistant (nepovinné): do „Home Assistant“ napiš adresu, kterou otevíráš
+v prohlížeči (např. http://homeassistant.local:8123). Token vytvoříš v Home
+Assistantu: klikni vlevo dole na svůj profil → Zabezpečení → Dlouhodobé přístupové
+tokeny → Vytvořit token. Jarvis spojení při uložení hned vyzkouší. Pak stačí říct
+„Jarvisi, zhasni v ložnici“. Místnosti bere z oblastí v Home Assistantu. Alarm
+schválně neovládá, a než odemkne zámek nebo otevře garáž, vždy se zeptá.
 
 
 -----------------------------------------------------
