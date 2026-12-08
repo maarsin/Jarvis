@@ -12,6 +12,7 @@ from .audio import to_wav_bytes
 
 MODELS_DIR = ROOT / "models"
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+os.environ.setdefault("HF_HUB_DISABLE_XET", "1")          # stahování přes Xet se zasekávalo
 
 # Žádná nápověda (initial_prompt) – Whisper si ji z ticha/šumu vymýšlí jako skutečnou řeč.
 HINT: dict[str, str] = {}
@@ -38,6 +39,15 @@ def _add_cuda_dll_dirs() -> None:
             os.environ["PATH"] = bin_dir + os.pathsep + os.environ.get("PATH", "")
 
 
+def cuda_available() -> bool:
+    """Má počítač grafiku NVIDIA použitelnou pro Whisper? (bez ní nestahovat velký model zbytečně)"""
+    try:
+        import ctranslate2
+        return ctranslate2.get_cuda_device_count() > 0
+    except Exception:  # noqa: BLE001
+        return False
+
+
 class WhisperLocalSTT:
     """faster-whisper lokálně. Na GPU zkusí CUDA, při chybě spadne na CPU."""
 
@@ -46,6 +56,9 @@ class WhisperLocalSTT:
 
         self.language = language
         root = str(MODELS_DIR / "whisper")
+        if device == "cuda" and not cuda_available():
+            print("[stt] Grafika NVIDIA nenalezena – používám menší model na procesoru.")
+            device = "cpu"
         if device == "cuda":
             _add_cuda_dll_dirs()
             try:

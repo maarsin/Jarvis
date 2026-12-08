@@ -148,10 +148,14 @@ def run_voice(cfg: dict) -> None:
     print(f"{GREY}Načítám rozpoznávání řeči a hlas…{RESET}")
     scfg = cfg.get("stt") or {}
     if scfg.get("provider") == "whisper_local":         # první spuštění: model řeči se teprve stahuje
-        wmodel = str(((scfg.get("providers") or {}).get("whisper_local") or {}).get("model", ""))
+        from jarvis.voice.stt import cuda_available
+        wl = (scfg.get("providers") or {}).get("whisper_local") or {}
+        wmodel, size = str(wl.get("model", "")), "asi 3 GB"
+        if wl.get("device", "cuda") != "cuda" or not cuda_available():     # bez NVIDIA jen malý model
+            wmodel, size = (wmodel if wmodel in ("tiny", "base", "small") else "small"), "asi 0,5 GB"
         wdir = Path(__file__).parent / "models" / "whisper"
         if wmodel and not any(p.name.endswith("-" + wmodel) for p in wdir.glob("models--*")):
-            msg = ("Poprvé stahuji model pro rozpoznávání řeči (asi 3 GB). Podle rychlosti internetu "
+            msg = (f"Poprvé stahuji model pro rozpoznávání řeči ({size}). Podle rychlosti internetu "
                    "to trvá 5 až 30 minut – nech mě běžet, příště už naběhnu rychle.")
             print(f"{YELLOW}{msg}{RESET}")
             events.emit("jarvis", text=msg)
