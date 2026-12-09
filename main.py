@@ -131,6 +131,38 @@ def run_text(cfg: dict) -> None:
     print("Na shledanou, pane.")
 
 
+def _start_watchdog(limit: float = 180.0) -> dict:
+    """Když start trvá přes 3 minuty, zapíše výpis vláken do data/crash.log i do konzole – ať je vidět, kde visí."""
+    state = {"step": "příprava", "done": False, "thread": threading.get_ident()}
+
+    def watch():
+        t0 = time.time()
+        while not state["done"]:
+            time.sleep(2)
+            if time.time() - t0 > limit:
+                break
+        if state["done"]:
+            return
+        import faulthandler
+        msg = (f"Start trvá nezvykle dlouho – visím u kroku: {state['step']}. Výpis je v data/crash.log, "
+               "pošli ho prosím autorovi (nebo fotku této konzole).")
+        print(f"{YELLOW}{msg}{RESET}")
+        events.emit("jarvis", text=msg)
+        try:
+            with open(Path(__file__).parent / "data" / "crash.log", "a", encoding="utf-8") as f:
+                f.write(f"\n--- start visí u kroku: {state['step']} ({time.strftime('%H:%M:%S')}) ---\n")
+                f.flush()
+                faulthandler.dump_traceback(f, all_threads=True)
+            import traceback
+            frame = sys._current_frames().get(state["thread"])
+            if frame is not None:                       # do konzole jen posledních pár řádků, kde start stojí
+                print("".join(traceback.format_stack(frame)[-6:]))
+        except Exception:  # noqa: BLE001
+            pass
+    threading.Thread(target=watch, daemon=True).start()
+    return state
+
+
 def run_voice(cfg: dict) -> None:
     import time
 
@@ -146,6 +178,7 @@ def run_voice(cfg: dict) -> None:
     for w in ENV_WARNINGS:                              # špatné řádky v .env – česky i v HUD
         events.emit("jarvis", text=f"⚠ {w}")
     print(f"{GREY}Načítám rozpoznávání řeči a hlas…{RESET}")
+    startup = _start_watchdog()
     scfg = cfg.get("stt") or {}
     if scfg.get("provider") == "whisper_local":         # první spuštění: model řeči se teprve stahuje
         from jarvis.voice.stt import cuda_available
@@ -159,8 +192,14 @@ def run_voice(cfg: dict) -> None:
                    "to trvá 5 až 30 minut – nech mě běžet, příště už naběhnu rychle.")
             print(f"{YELLOW}{msg}{RESET}")
             events.emit("jarvis", text=msg)
+    startup["step"] = "rozpoznávání řeči (Whisper)"
+    print(f"{GREY}  • rozpoznávání řeči…{RESET}")
     stt = create_stt(cfg)
+    startup["step"] = "hlas"
+    print(f"{GREY}  • hlas…{RESET}")
     tts = create_tts(cfg)
+    startup["step"] = "mikrofon"
+    print(f"{GREY}  • mikrofon…{RESET}")
     listener = Listener(stt, input_mode, hotkey, vcfg.get("wake_words"),
                         vcfg.get("follow_up_seconds", 8), vcfg.get("silence_seconds", 0.9),
                         vcfg.get("mic_threshold"))
@@ -440,6 +479,7 @@ def run_voice(cfg: dict) -> None:
             listener.start_follow_up()
 
     refine_info = f" + přesný: {type(listener.refine_stt).__name__}" if listener.refine_stt else ""
+    startup["done"] = True
     print(f"{CYAN}{name} online  (mozek: {brain.provider}/{brain.model} | STT: {stt.device}{refine_info} | hlas: {tts.name}){RESET}")
     if input_mode == "push_to_talk":
         print(f"{GREY}Drž [{hotkey}] a mluv, pusť pro odeslání.{RESET}")
