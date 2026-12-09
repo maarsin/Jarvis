@@ -1214,7 +1214,7 @@ class HUD(QWidget):
     def update_reminder(self):
         from .scheduler import STORE
         lines = []
-        items = STORE.upcoming()
+        items = STORE.today()                   # DNES = jen dnešní, ne připomínka za měsíc
         if items:
             i = items[0]
             when = dt.datetime.fromisoformat(i["when"])

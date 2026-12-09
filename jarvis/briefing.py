@@ -47,5 +47,5 @@ def request(user_name: str | None) -> str:
             "to jednou větou)") if "check_email" in TOOLS else " (poštu NEzmiňuj – je vypnutá)"
     return (f"[Automatický pokyn] Udělej krátký přehled dne pro uživatele{who}: pozdrav (je {part}), "
             f"datum a den v týdnu, počasí (get_weather), dnešní kalendář (get_calendar days=1 – hlavně kdo má "
-            f"narozeniny nebo svátek a schůzky; když nic, nezmiňuj), dnešní připomínky (list_reminders){mail}. "
+            f"narozeniny nebo svátek a schůzky; když nic, nezmiňuj), dnešní připomínky (list_reminders – jen ty s dnešním datem, pozdější NEzmiňuj){mail}. "
             f"Max 6 vět, s tvým typickým humorem a jednou povzbudivou větou na konec.")

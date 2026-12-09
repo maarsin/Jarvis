@@ -35,8 +35,10 @@ class ReminderStore:
         FILE.write_text(json.dumps(self.items, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # ---------- operace ----------
-    def add(self, text: str, when: dt.datetime) -> dict:
+    def add(self, text: str, when: dt.datetime, repeat: str | None = None) -> dict:
         item = {"id": uuid.uuid4().hex[:6], "text": text, "when": when.isoformat(timespec="seconds")}
+        if repeat in REPEATS:
+            item["repeat"] = repeat
         with self.lock:
             self.items.append(item)
             self.items.sort(key=lambda i: i["when"])
@@ -73,10 +75,33 @@ class ReminderStore:
                 fired = [i for i in self.items if i["when"] <= now]
                 if fired:
                     self.items = [i for i in self.items if i not in fired]
+                    for i in fired:                     # opakované → naplánovat další termín
+                        if i.get("repeat") in REPEATS:
+                            self.items.append(dict(i, when=next_when(i["when"], i["repeat"])))
+                    self.items.sort(key=lambda i: i["when"])
                     self._save()
             for i in fired:
                 self.due.put(i)
             time.sleep(5)
+
+
+REPEATS = ("denně", "týdně", "měsíčně", "ročně")
+
+
+def next_when(when: str, repeat: str) -> str:
+    """Další termín opakované připomínky (vždy v budoucnu; 31. v kratším měsíci → poslední den)."""
+    import calendar
+    t, now = dt.datetime.fromisoformat(when), dt.datetime.now()
+    day = t.day
+    while t <= now:
+        if repeat == "denně":
+            t += dt.timedelta(days=1)
+        elif repeat == "týdně":
+            t += dt.timedelta(weeks=1)
+        else:
+            y, m = (t.year + 1, t.month) if repeat == "ročně" else (t.year + t.month // 12, t.month % 12 + 1)
+            t = t.replace(year=y, month=m, day=min(day, calendar.monthrange(y, m)[1]))
+    return t.isoformat(timespec="seconds")
 
 
 STORE = ReminderStore()
