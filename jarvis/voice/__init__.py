@@ -59,8 +59,14 @@ def voice_profiles(cfg: dict, family: str | None = None) -> dict:
 
 def current_family(cfg: dict) -> str:
     """Čí hlasy teď platí: podle rodiny aktivního režimu (GPT → openai, Gemini → gemini)."""
-    from ..brains import CURRENT, profiles
-    return (profiles(cfg).get(CURRENT.get("profile") or "") or {}).get("family", "openai")
+    from ..brains import CURRENT, _state, profiles
+    allp = profiles(cfg)
+    name = CURRENT.get("profile")
+    if name not in allp:                    # při startu ještě mozek nevybral → uložený nebo výchozí režim
+        name = _state().get("brain_profile")
+        if name not in allp:
+            name = (cfg.get("brain") or {}).get("default_profile")
+    return (allp.get(name or "") or {}).get("family", "openai")
 
 
 def voice_for_family(cfg: dict, family: str) -> str | None:
@@ -80,7 +86,12 @@ def live_voice(cfg: dict, family: str, default: str) -> str:
 
 
 def _tts_for_profile(cfg: dict, profile: str | None):
-    engine = _raw_tts_for_profile(cfg, profile)
+    from . import tts
+    try:
+        engine = _raw_tts_for_profile(cfg, profile)
+    except (SystemExit, RuntimeError) as e:             # např. chybí klíč OpenAI → mluví Edge Antonín
+        print(f"[tts] Hlas {profile} nejde ({e}) – mluví Antonín.")
+        engine = tts.EdgeTTS("cs-CZ-AntoninNeural")
     if isinstance(engine, (tts.WindowsTTS, tts.PiperTTS)):   # místní hlasy zálohu nepotřebují
         return engine
     return tts.SafeTTS(engine)

@@ -1345,7 +1345,7 @@ def run_hud(cfg: dict, voice_loop) -> None:
     def worker():
         try:
             voice_loop()
-        except Exception as e:  # noqa: BLE001
+        except BaseException as e:  # noqa: BLE001  – i SystemExit (chybí klíč), ať to není tiché zaseknutí
             import traceback
             traceback.print_exc()
             events.emit("error", text=f"{type(e).__name__}: {e}")
