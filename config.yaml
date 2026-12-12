@@ -85,7 +85,7 @@ brain:
   # family = čí hlasy režim používá (openai / gemini)
   # GPT režimy potřebují OPENAI_API_KEY (placené), Gemini režimy GEMINI_API_KEY (zdarma s limity).
   profiles:
-    gpt:         {label: "GPT", family: openai, provider: openai, model: gpt-5-mini, reasoning_effort: low}
+    gpt:         {label: "GPT", family: openai, provider: openai, model: gpt-5.4-mini, reasoning_effort: none}
     gpt-live:    {label: "GPT Live", family: openai, engine: realtime}       # GPT Realtime – rychlý, dražší
     gpt-live-plus: {label: "GPT Live+", family: openai, engine: realtime, model: gpt-realtime-2}  # plný model – víc emocí a intonace, několikanásobně dražší
     gemini:      {label: "Gemini", family: gemini, provider: gemini, model: gemini-flash-lite-latest}  # zdarma (limity)
@@ -93,8 +93,8 @@ brain:
   default_profile: gemini
   providers:
     openai:
-      model: gpt-5-mini     # levný a rychlý; klidně změň na jiný model OpenAI
-      reasoning_effort: low
+      model: gpt-5.4-mini   # levný a rychlý; klidně změň na jiný model OpenAI
+      reasoning_effort: none
       api_key_env: OPENAI_API_KEY
     ollama:                 # lokálně zdarma (nutno nainstalovat Ollamu)
       model: qwen3:8b
@@ -142,8 +142,8 @@ vision:
   provider: gemini          # openai | gemini
   providers:
     openai:
-      model: gpt-5-mini
-      reasoning_effort: minimal
+      model: gpt-5.4-mini
+      reasoning_effort: none
       api_key_env: OPENAI_API_KEY
     gemini:
       model: gemini-flash-lite-latest
