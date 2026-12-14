@@ -26,10 +26,12 @@ def _fmt(when: str) -> str:
     return when.replace("T", " ")[:16]
 
 
-@tool("Vypíše nadcházející připomínky.")
-def list_reminders() -> list[dict]:
+@tool("Vypíše nadcházející připomínky (jen_dnes=true → jen ty s dnešním datem, pro ranní přehled).",
+      {"jen_dnes": {"type": "boolean", "optional": True}})
+def list_reminders(jen_dnes: bool = False) -> list[dict]:
+    items = STORE.today() if jen_dnes else STORE.upcoming()
     return [{"id": i["id"], "text": i["text"], "kdy": _fmt(i["when"]), **({"opakovani": i["repeat"]}
-             if i.get("repeat") else {})} for i in STORE.upcoming()]
+             if i.get("repeat") else {})} for i in items]
 
 
 @tool("Zruší připomínku podle id (id zjistíš přes list_reminders).",
